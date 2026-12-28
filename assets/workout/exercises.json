@@ -1,0 +1,386 @@
+{
+  "muscles": {
+    "pectorals": {
+      "name": "Chest",
+      "group": "Chest",
+      "starts": "Collarbone, breastbone and upper ribs",
+      "attaches": "Front of the upper arm bone",
+      "does": "Brings the arm forward and across the body"
+    },
+    "serratus": {
+      "name": "Serratus",
+      "group": "Chest",
+      "starts": "Side of the upper ribs",
+      "attaches": "Inner edge of the shoulder blade",
+      "does": "Slides the shoulder blade forward and helps turn it up"
+    },
+    "front_delts": {
+      "name": "Front delts",
+      "group": "Shoulders",
+      "starts": "Outer collarbone",
+      "attaches": "Outside of the upper arm bone",
+      "does": "Raises the arm to the front"
+    },
+    "side_delts": {
+      "name": "Side delts",
+      "group": "Shoulders",
+      "starts": "Bony tip of the shoulder",
+      "attaches": "Outside of the upper arm bone",
+      "does": "Raises the arm to the side"
+    },
+    "rear_delts": {
+      "name": "Rear delts",
+      "group": "Shoulders",
+      "starts": "Ridge of the shoulder blade",
+      "attaches": "Outside of the upper arm bone",
+      "does": "Pulls the arm back"
+    },
+    "upper_traps": {
+      "name": "Upper traps",
+      "group": "Back",
+      "starts": "Base of the skull and neck",
+      "attaches": "Outer collarbone",
+      "does": "Lifts the shoulders"
+    },
+    "mid_traps": {
+      "name": "Mid and lower traps",
+      "group": "Back",
+      "starts": "Spine, from upper to mid back",
+      "attaches": "Ridge of the shoulder blade",
+      "does": "Pulls the shoulder blades back and down"
+    },
+    "lats": {
+      "name": "Lats",
+      "group": "Back",
+      "starts": "Lower spine and top of the pelvis",
+      "attaches": "Front of the upper arm bone",
+      "does": "Pulls the arm down and back"
+    },
+    "rotator_cuff": {
+      "name": "Rotator cuff",
+      "group": "Shoulders",
+      "starts": "Shoulder blade",
+      "attaches": "Top of the upper arm bone",
+      "does": "Keeps the ball of the shoulder centred and turns the arm"
+    },
+    "erectors": {
+      "name": "Spinal erectors",
+      "group": "Back",
+      "starts": "Pelvis and lower spine",
+      "attaches": "Ribs, spine and skull",
+      "does": "Straightens the back and holds it steady"
+    },
+    "abs": {
+      "name": "Abs",
+      "group": "Core",
+      "starts": "Front of the pelvis",
+      "attaches": "Lower ribs and breastbone",
+      "does": "Curls the trunk and braces it"
+    },
+    "obliques": {
+      "name": "Obliques",
+      "group": "Core",
+      "starts": "Lower ribs",
+      "attaches": "Pelvis and midline of the belly",
+      "does": "Twists and side-bends the trunk"
+    },
+    "neck": {
+      "name": "Neck",
+      "group": "Core",
+      "starts": "Breastbone and collarbone",
+      "attaches": "Skull, just behind the ear",
+      "does": "Turns and tilts the head"
+    },
+    "biceps": {
+      "name": "Biceps",
+      "group": "Arms",
+      "starts": "Shoulder blade",
+      "attaches": "Forearm, just below the elbow",
+      "does": "Bends the elbow and turns the palm up"
+    },
+    "brachialis": {
+      "name": "Brachialis",
+      "group": "Arms",
+      "starts": "Lower half of the upper arm bone",
+      "attaches": "Forearm, just below the elbow",
+      "does": "Bends the elbow in any grip"
+    },
+    "triceps": {
+      "name": "Triceps",
+      "group": "Arms",
+      "starts": "Shoulder blade and back of the upper arm",
+      "attaches": "Point of the elbow",
+      "does": "Straightens the elbow"
+    },
+    "forearms": {
+      "name": "Forearms",
+      "group": "Arms",
+      "starts": "Either side of the elbow",
+      "attaches": "Wrist and fingers",
+      "does": "Grips and moves the wrist"
+    },
+    "glutes": {
+      "name": "Glutes",
+      "group": "Legs",
+      "starts": "Back of the pelvis and tailbone",
+      "attaches": "Outer thigh and top of the thigh bone",
+      "does": "Drives the hips forward"
+    },
+    "glute_med": {
+      "name": "Glute medius",
+      "group": "Legs",
+      "starts": "Outside of the pelvis",
+      "attaches": "Bony point on the outer hip",
+      "does": "Keeps the hips level on one leg"
+    },
+    "adductors": {
+      "name": "Adductors",
+      "group": "Legs",
+      "starts": "Bottom of the pelvis",
+      "attaches": "Inside of the thigh bone",
+      "does": "Pulls the thigh inward and helps you rise from a squat"
+    },
+    "quads": {
+      "name": "Quads",
+      "group": "Legs",
+      "starts": "Front of the thigh bone and pelvis",
+      "attaches": "Shin bone, through the kneecap",
+      "does": "Straightens the knee"
+    },
+    "hamstrings": {
+      "name": "Hamstrings",
+      "group": "Legs",
+      "starts": "Sitting bone of the pelvis",
+      "attaches": "Just below the knee, on both sides",
+      "does": "Bends the knee and drives the hips forward"
+    },
+    "calves": {
+      "name": "Calves",
+      "group": "Legs",
+      "starts": "Above and below the back of the knee",
+      "attaches": "Heel, through the Achilles tendon",
+      "does": "Points the foot down"
+    },
+    "shins": {
+      "name": "Shins",
+      "group": "Legs",
+      "starts": "Outside of the shin bone",
+      "attaches": "Inside of the foot",
+      "does": "Lifts the foot up"
+    }
+  },
+  "exercises": [
+    {
+      "id": "back_squat",
+      "name": "Back squat",
+      "equipment": "Barbell",
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "adductors",
+        "hamstrings",
+        "erectors"
+      ],
+      "stabilizers": [
+        "abs",
+        "obliques",
+        "calves"
+      ],
+      "orbit": "50deg 80deg 5m",
+      "target": "0m 0.85m 0m",
+      "fov": "29deg",
+      "cues": [
+        "Set the bar on your upper traps and brace before you unrack.",
+        "Sit down between your hips, knees tracking over your toes.",
+        "Drive the floor away and keep the bar over mid-foot."
+      ]
+    },
+    {
+      "id": "deadlift",
+      "name": "Deadlift",
+      "equipment": "Barbell",
+      "primary": [
+        "glutes",
+        "hamstrings",
+        "erectors"
+      ],
+      "secondary": [
+        "quads",
+        "adductors",
+        "lats"
+      ],
+      "stabilizers": [
+        "mid_traps",
+        "upper_traps",
+        "forearms",
+        "abs"
+      ],
+      "orbit": "62deg 78deg 5m",
+      "target": "0m 0.85m 0m",
+      "fov": "29deg",
+      "cues": [
+        "Start with the bar over mid-foot and your shoulders just ahead of it.",
+        "Pull the slack out, then push the floor away.",
+        "Keep the bar against your legs and finish tall, without leaning back."
+      ]
+    },
+    {
+      "id": "bench_press",
+      "name": "Bench press",
+      "equipment": "Barbell, bench",
+      "primary": [
+        "pectorals"
+      ],
+      "secondary": [
+        "front_delts",
+        "triceps"
+      ],
+      "stabilizers": [
+        "serratus",
+        "rotator_cuff",
+        "lats"
+      ],
+      "orbit": "42deg 62deg 5m",
+      "target": "0m 0.70m -0.05m",
+      "fov": "28deg",
+      "cues": [
+        "Pull your shoulder blades back and down into the bench.",
+        "Lower the bar to your lower chest with forearms vertical.",
+        "Press up and slightly back until the bar is over your shoulders."
+      ]
+    },
+    {
+      "id": "overhead_press",
+      "name": "Overhead press",
+      "equipment": "Barbell",
+      "primary": [
+        "front_delts",
+        "side_delts"
+      ],
+      "secondary": [
+        "triceps",
+        "upper_traps"
+      ],
+      "stabilizers": [
+        "serratus",
+        "abs",
+        "obliques",
+        "glutes"
+      ],
+      "orbit": "28deg 82deg 5.6m",
+      "target": "0m 1.12m 0m",
+      "fov": "29deg",
+      "cues": [
+        "Start with the bar on your collarbones and forearms vertical.",
+        "Squeeze your glutes and press straight up past your face.",
+        "Finish with the bar over mid-foot and shoulders shrugged up."
+      ]
+    },
+    {
+      "id": "pull_up",
+      "name": "Pull-up",
+      "equipment": "Pull-up bar",
+      "primary": [
+        "lats"
+      ],
+      "secondary": [
+        "biceps",
+        "brachialis",
+        "mid_traps",
+        "rear_delts"
+      ],
+      "stabilizers": [
+        "forearms",
+        "abs",
+        "rotator_cuff"
+      ],
+      "orbit": "155deg 84deg 5.6m",
+      "target": "0m 1.40m 0m",
+      "fov": "27deg",
+      "cues": [
+        "Hang with straight arms, hands just outside shoulder width.",
+        "Pull your elbows down towards your ribs.",
+        "Get your chin over the bar, then lower all the way with control."
+      ]
+    },
+    {
+      "id": "barbell_row",
+      "name": "Barbell row",
+      "equipment": "Barbell",
+      "primary": [
+        "lats",
+        "mid_traps"
+      ],
+      "secondary": [
+        "rear_delts",
+        "biceps",
+        "brachialis"
+      ],
+      "stabilizers": [
+        "erectors",
+        "hamstrings",
+        "forearms",
+        "rotator_cuff"
+      ],
+      "orbit": "125deg 66deg 5m",
+      "target": "0m 0.80m 0m",
+      "fov": "28deg",
+      "cues": [
+        "Hinge at the hips with soft knees and a flat back.",
+        "Row the bar to your belly, leading with your elbows.",
+        "Lower it slowly without letting your torso rise."
+      ]
+    },
+    {
+      "id": "dumbbell_curl",
+      "name": "Dumbbell curl",
+      "equipment": "Dumbbells",
+      "primary": [
+        "biceps"
+      ],
+      "secondary": [
+        "brachialis",
+        "forearms"
+      ],
+      "stabilizers": [
+        "front_delts"
+      ],
+      "orbit": "28deg 82deg 4.6m",
+      "target": "0m 0.92m 0m",
+      "fov": "25deg",
+      "cues": [
+        "Stand tall with your palms facing forward.",
+        "Keep your elbows by your sides as you curl.",
+        "Lower until your arms are straight before the next rep."
+      ]
+    },
+    {
+      "id": "split_squat",
+      "name": "Split squat",
+      "equipment": "Dumbbells",
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "adductors",
+        "hamstrings"
+      ],
+      "stabilizers": [
+        "glute_med",
+        "calves",
+        "forearms"
+      ],
+      "orbit": "55deg 80deg 4.6m",
+      "target": "0m 0.80m -0.05m",
+      "fov": "25deg",
+      "cues": [
+        "Take a long stance and stay on the ball of your back foot.",
+        "Drop straight down until your back knee is just off the floor.",
+        "Push through your whole front foot to stand up."
+      ]
+    }
+  ]
+}

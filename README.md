@@ -41,8 +41,13 @@ a still image.
 The figures are adapted from Z-Anatomy and BodyParts3D and are licensed under
 CC BY-SA 4.0: keep the credits in `LICENCES.md`, which the app also shows on its
 licence page. `tool/anatomy/` builds them from `atlas.npz`:
+The finished model is in the repository, so running the app needs none of this.
+To change the model, use `tool/anatomy/` (Python 3.12 or newer, and Node with
+Playwright for the thumbnails). It uses no third-party meshes:
 
 ```sh
+python3.12 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r tool/anatomy/requirements.txt
 python tool/anatomy/figures.py male
 python tool/anatomy/figures.py female

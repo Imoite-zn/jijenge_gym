@@ -63,9 +63,12 @@ flutter:
   assets:
     - assets/food/
     - assets/workout/
-    - assets/workout/thumbs/
-    - assets/workout/thumbs/dark/
+    - assets/workout/thumbs/male/
+    - assets/workout/thumbs/male/dark/
+    - assets/workout/thumbs/female/
+    - assets/workout/thumbs/female/dark/
     - assets/fonts/OFL.txt
+    - LICENCES.md
 
   fonts:
     - family: Archivo

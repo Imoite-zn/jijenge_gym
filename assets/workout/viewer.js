@@ -6,8 +6,9 @@
   const DARK = {primary: '#e0473f', secondary: '#4f83e8', stabilizers: '#2fae7c'};
   const DARK_IRON = '#a3a7ad'; // black plates would vanish on a dark page
   let ROLE = LIGHT;
-  const REST = '#d8cdc0', TENDON = '#e6dbcc';
+  const REST = '#8e8e92', TENDON = '#cfcfd0';
   const FIXED = new Set(['bone', 'ink', 'steel', 'iron', 'pad']);
+  const BODY = new Set(['skin', 'eye', 'iris']); // keep their own colour
 
   const paint = (viewer, exercise, showAll, focus) => {
     const colour = {};
@@ -18,11 +19,12 @@
       if (material.name === 'iron' && ROLE === DARK) material.pbrMetallicRoughness.setBaseColorFactor(DARK_IRON);
       if (FIXED.has(material.name)) continue;
       const [, layer, id] = material.name.match(/^(?:(ink|tendon)_)?(.*)$/);
-      const visible = showAll || id in colour;
+      // One muscle on its own is shown on the bare skeleton, so deep ones can be seen.
+      const visible = (showAll && !focus) || id in colour;
       material.setAlphaMode(visible ? 'OPAQUE' : 'MASK');
       material.setAlphaCutoff(0.5);
       const pbr = material.pbrMetallicRoughness;
-      if (layer !== 'ink') pbr.setBaseColorFactor(layer ? TENDON : colour[id] || REST);
+      if (layer !== 'ink' && !BODY.has(id)) pbr.setBaseColorFactor(layer ? TENDON : colour[id] || REST);
       // Setting a colour by name keeps the old alpha, so always write it.
       const [r, g, b] = pbr.baseColorFactor;
       pbr.setBaseColorFactor([r, g, b, visible ? 1 : 0]);
@@ -67,7 +69,7 @@
     if (isFigure) sizes = exercise.sizes;
     focus = exercise.focus ?? null;
     ROLE = exercise.dark ? DARK : LIGHT;
-    let showAll = isFigure;
+    let showAll = true;
     const start = () => {
       paint(viewer, exercise, showAll, isFigure ? null : focus);
       if (isFigure) resize(viewer);
@@ -98,7 +100,7 @@
       },
       muscles: (b) => {
         showAll = !showAll;
-        b.setAttribute('aria-pressed', showAll);
+        b.setAttribute('aria-pressed', !showAll);
         if (viewer.loaded) start();
       },
       view: (b) => {

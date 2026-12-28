@@ -128,6 +128,18 @@ class _ExercisePageState extends State<ExercisePage> {
           ),
         const SizedBox(height: 4),
         Text('You need: ${exercise.equipment}', style: text.bodySmall),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            onPressed: () => showLicensePage(
+              context: context,
+              applicationName: 'Jijenge Gym',
+            ),
+            child: const Text('3D figure: Z-Anatomy, BodyParts3D (CC BY-SA)'),
+          ),
+        ),
       ],
     );
   }

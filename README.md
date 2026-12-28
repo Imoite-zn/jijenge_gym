@@ -30,12 +30,17 @@ named theme colours on daisyUI.
 
 ## Workout module
 
-`lib/workout/` shows animated 3D anatomy models of each exercise. All eight
-share one file, `assets/workout/anatomy.glb` (one animation clip per exercise);
+`lib/workout/` shows animated 3D anatomy figures of each exercise. There is a male
+and a female one, `assets/workout/anatomy_male.glb` and `anatomy_female.glb`; the
+app shows the one matching the sex in the user's profile, or the male one until
+that is filled in. Each holds one animation clip per exercise.
 `assets/workout/exercises.json` says which muscles to colour and how to frame
 the camera. The interactive viewer runs on Android, iOS and web; desktop shows
 a still image.
 
+The figures are adapted from Z-Anatomy and BodyParts3D and are licensed under
+CC BY-SA 4.0: keep the credits in `LICENCES.md`, which the app also shows on its
+licence page. `tool/anatomy/` builds them from `atlas.npz`:
 The finished model is in the repository, so running the app needs none of this.
 To change the model, use `tool/anatomy/` (Python 3.12 or newer, and Node with
 Playwright for the thumbnails). It uses no third-party meshes:
@@ -44,13 +49,14 @@ Playwright for the thumbnails). It uses no third-party meshes:
 python3.12 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r tool/anatomy/requirements.txt
-python tool/anatomy/build.py
+python tool/anatomy/figures.py male
+python tool/anatomy/figures.py female
 node tool/anatomy/render_thumbnails.js <path to model_viewer_plus>/assets/model-viewer.min.js
 ```
 
 `exercises.json` also names every muscle and says where it starts, where it
 attaches and what it does. To add an exercise, write a pose function in `tool/anatomy/rig.py`, add it to
-`EXERCISES` and `exercises.json`, and rerun both scripts.
+`EXERCISES` and `exercises.json`, and rerun the scripts.
 
 ### Progress figure
 

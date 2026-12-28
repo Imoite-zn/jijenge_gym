@@ -31,5 +31,12 @@ python tool/anatomy/build.py
 node tool/anatomy/render_thumbnails.js <path to model_viewer_plus>/assets/model-viewer.min.js
 ```
 
-To add an exercise, write a pose function in `tool/anatomy/rig.py`, add it to
+`exercises.json` also names every muscle. To add an exercise, write a pose function in `tool/anatomy/rig.py`, add it to
 `EXERCISES` and `exercises.json`, and rerun both scripts.
+
+### Progress figure
+
+`lib/progress/` stores the user's body, diet, weekly plan and logged sets on the
+device and estimates muscle growth over a year (`growth.dart`, which lists its
+sources and assumptions). Each muscle mesh has one morph target: weight 0.1
+makes it 10% thicker, so the figure is to scale.

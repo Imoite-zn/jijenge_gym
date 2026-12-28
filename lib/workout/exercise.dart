@@ -38,17 +38,24 @@ class Exercise {
   final List<String> cues;
   final Map<MuscleRole, List<String>> muscles;
 
+  List<String> muscleIds(MuscleRole role) =>
+      List<String>.from(json[role.name] as List);
+
   String get thumbnail => 'assets/workout/thumbs/$id.webp';
 }
 
-Future<List<Exercise>> loadExercises([AssetBundle? bundle]) async {
-  final source = await (bundle ?? rootBundle).loadString(
-    'assets/workout/exercises.json',
-  );
+/// The exercise catalogue and the display name of every muscle in the model.
+typedef Catalogue = ({List<Exercise> exercises, Map<String, String> muscles});
+
+Future<Catalogue> loadCatalogue() async {
+  final source = await rootBundle.loadString('assets/workout/exercises.json');
   final data = jsonDecode(source) as Map<String, dynamic>;
   final names = data['muscles'] as Map<String, dynamic>;
-  return [
-    for (final e in data['exercises'] as List)
-      Exercise.fromJson(e as Map<String, dynamic>, names),
-  ];
+  return (
+    exercises: [
+      for (final e in data['exercises'] as List)
+        Exercise.fromJson(e as Map<String, dynamic>, names),
+    ],
+    muscles: names.cast<String, String>(),
+  );
 }

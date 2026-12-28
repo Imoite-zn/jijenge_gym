@@ -52,23 +52,24 @@ class Bucket:
     """Accumulates skinned geometry for one material."""
 
     def __init__(self):
-        self.v, self.f, self.n, self.uv, self.w, self.c, self.k = [], [], [], [], [], [], 0
+        self.v, self.f, self.n, self.uv, self.w, self.c, self.d, self.k = [], [], [], [], [], [], [], 0
 
-    def add(self, v, f, n, w, uv=None, c=None):
+    def add(self, v, f, n, w, uv=None, c=None, d=None):
         self.v.append(v); self.n.append(n); self.w.append(w); self.f.append(f + self.k)
         self.uv.append(np.zeros((len(v), 2)) if uv is None else uv)
         self.c.append(np.ones(len(v)) if c is None else c)
+        self.d.append(np.zeros((len(v), 3)) if d is None else d)
         self.k += len(v)
 
-    def both(self, v, f, n, w, uv=None, c=None):
-        self.add(v, f, n, w, uv, c)
+    def both(self, v, f, n, w, uv=None, c=None, d=None):
+        self.add(v, f, n, w, uv, c, d)
         perm = [NAMES.index(swap(x)) for x in NAMES]
         wr = np.zeros_like(w)
         wr[:, perm] = w
-        self.add(v @ MIR, f[:, ::-1], n @ MIR, wr, uv, c)
+        self.add(v @ MIR, f[:, ::-1], n @ MIR, wr, uv, c, None if d is None else d @ MIR)
 
     def done(self):
-        return [np.concatenate(x) for x in (self.v, self.f, self.n, self.w, self.uv, self.c)]
+        return [np.concatenate(x) for x in (self.v, self.f, self.n, self.w, self.uv, self.c, self.d)]
 
 
 def compact(v, f, *attrs):
@@ -251,13 +252,13 @@ def main(out):
         w = np.zeros((len(v), len(NAMES)))
         w[:, NAMES.index(joint)] = 1
         (bucket('bone').both if mirrored else bucket('bone').add)(v, f, n, w, None, ao)
-    for name, (v, f, n, uv, w, ten) in muscles.build(NAMES):
+    for name, (v, f, n, uv, w, ten, d) in muscles.build(NAMES):
         for mat, sel in ((name, ~ten), ('tendon_' + name, ten)):
             if name == 'ligament':
                 mat = 'bone'
             if sel.any():
-                v1, f1, n1, uv1, w1 = compact(v, f[sel], n, uv, w)
-                bucket(mat).both(v1, f1, n1, w1, uv1)
+                v1, f1, n1, uv1, w1, d1 = compact(v, f[sel], n, uv, w, d)
+                bucket(mat).both(v1, f1, n1, w1, uv1, None, d1)
     ids = sorted(k for k in B if k != 'bone' and not k.startswith('tendon_'))
 
     g = Glb()
@@ -274,7 +275,7 @@ def main(out):
         mats.append(m)
         return len(mats) - 1
 
-    def prims(v, f, n, w, uv, c, mat, ink, tex=False, ao=False):
+    def prims(v, f, n, w, uv, c, mat, ink, tex=False, ao=False, grow=None):
         nonlocal tris
         tris += len(f)
         a = {'POSITION': g.pos(v), 'NORMAL': g.normal(n)}
@@ -286,32 +287,41 @@ def main(out):
             a['TEXCOORD_0'] = g.add(uv.astype('<f4'), 'VEC2', 5126, 34962)
         if ao:
             a['COLOR_0'] = g.add(np.repeat(np.round(c * 255)[:, None], 3, 1).astype('u1'), 'VEC3', 5121, 34962, True)
-        return [{'attributes': a, 'indices': g.index(f), 'material': mat},
-                {'attributes': h, 'indices': g.index(f[:, ::-1]), 'material': ink}]
+        out = [{'attributes': a, 'indices': g.index(f), 'material': mat},
+               {'attributes': h, 'indices': g.index(f[:, ::-1]), 'material': ink}]
+        if grow is not None:
+            # weight 1 = twice as thick, so a weight reads as relative size gain
+            target = g.add(np.round(grow * 32767).astype('<i2'), 'VEC3', 5122, 34962, True, True)
+            for p in out:
+                p['targets'] = [{'POSITION': target}]
+        return out
 
-    body = []
+    meshes = []
     ink = material('ink', (.13, .12, .12), 1, unlit=True)
-    v, f, n, w, uv, c = B['bone'].done()
-    body += prims(v, f, n, w, uv, c, material('bone', BONE), ink, ao=True)
+    v, f, n, w, uv, c, _ = B['bone'].done()
+    meshes.append({'name': 'bones', 'primitives': prims(v, f, n, w, uv, c, material('bone', BONE), ink, ao=True)})
     for k in ids:
         mk = material('ink_' + k, (.17, .10, .10), 1, unlit=True)
-        v, f, n, w, uv, c = B[k].done()
-        body += prims(v, f, n, w, uv, c, material(k, REDS, tex=True), mk, tex=True)
+        v, f, n, w, uv, c, d = B[k].done()
+        parts = prims(v, f, n, w, uv, c, material(k, REDS, tex=True), mk, tex=True, grow=d)
         if 'tendon_' + k in B:
-            v, f, n, w, uv, c = B['tendon_' + k].done()
-            body += prims(v, f, n, w, uv, c, material('tendon_' + k, TENDON, tex=True), mk, tex=True)
+            v, f, n, w, uv, c, d = B['tendon_' + k].done()
+            parts += prims(v, f, n, w, uv, c, material('tendon_' + k, TENDON, tex=True), mk, tex=True, grow=d)
+        meshes.append({'name': k, 'primitives': parts, 'weights': [0]})
 
     gear = {'steel': material('steel', (.74, .75, .77), .45, .35), 'iron': material('iron', (.25, .26, .28), .6, .1),
             'pad': material('pad', (.30, .31, .34), .8)}
-    meshes, nodes = [{'name': 'body', 'primitives': body}], []
+    nodes = []
     for j in NAMES:
         par = JOINTS[j][0]
         t = REST[j] - (REST[par] if par else 0)
         nodes.append({'name': j, 'translation': [round(float(x), 6) for x in t]})
         if par:
             nodes[NAMES.index(par)].setdefault('children', []).append(len(nodes) - 1)
-    nodes.append({'name': 'figure', 'mesh': 0, 'skin': 0})
-    scene = [0, len(NAMES)]
+    scene = [0]
+    for i, m in enumerate(meshes):
+        nodes.append({'name': 'figure_' + m['name'], 'mesh': i, 'skin': 0})
+        scene.append(len(nodes) - 1)
     eq_node = {}
     built = {}
     for name, items in equipment().items():

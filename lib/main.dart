@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 
+import 'progress/training.dart';
 import 'workout/workout_page.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final store = TrainingStore();
+  await store.load();
+  runApp(MyApp(store: store));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, required this.store});
+
+  final TrainingStore store;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +25,7 @@ class MyApp extends StatelessWidget {
           surface: const Color(0xFFFAF9F7),
         ),
       ),
-      home: const WorkoutPage(),
+      home: WorkoutPage(store: store),
     );
   }
 }

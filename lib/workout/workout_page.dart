@@ -1,31 +1,54 @@
 import 'package:flutter/material.dart';
 
+import '../progress/progress_page.dart';
+import '../progress/training.dart';
 import 'anatomy_viewer.dart';
 import 'exercise.dart';
 import 'exercise_page.dart';
 
 /// Exercise library: every card opens the animated 3D model.
 class WorkoutPage extends StatefulWidget {
-  const WorkoutPage({super.key});
+  const WorkoutPage({super.key, required this.store});
+
+  final TrainingStore store;
 
   @override
   State<WorkoutPage> createState() => _WorkoutPageState();
 }
 
 class _WorkoutPageState extends State<WorkoutPage> {
-  late final Future<List<Exercise>> _exercises = loadExercises();
+  late final Future<Catalogue> _catalogue = loadCatalogue();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Workouts')),
+      appBar: AppBar(
+        title: const Text('Workouts'),
+        actions: [
+          TextButton.icon(
+            icon: const Icon(Icons.trending_up),
+            label: const Text('My progress'),
+            onPressed: () async {
+              final catalogue = await _catalogue;
+              if (!context.mounted) return;
+              await Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      ProgressPage(store: widget.store, catalogue: catalogue),
+                ),
+              );
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: FutureBuilder(
-        future: _exercises,
+        future: _catalogue,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return const Center(child: Text('Could not load the exercises.'));
           }
-          final exercises = snapshot.data ?? const [];
+          final exercises = snapshot.data?.exercises ?? const [];
           return GridView.builder(
             padding: const EdgeInsets.all(16),
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
@@ -36,7 +59,8 @@ class _WorkoutPageState extends State<WorkoutPage> {
               mainAxisSpacing: 12,
             ),
             itemCount: exercises.length,
-            itemBuilder: (context, i) => _ExerciseCard(exercises[i]),
+            itemBuilder: (context, i) =>
+                _ExerciseCard(exercises[i], widget.store),
           );
         },
       ),
@@ -45,9 +69,10 @@ class _WorkoutPageState extends State<WorkoutPage> {
 }
 
 class _ExerciseCard extends StatelessWidget {
-  const _ExerciseCard(this.exercise);
+  const _ExerciseCard(this.exercise, this.store);
 
   final Exercise exercise;
+  final TrainingStore store;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +83,7 @@ class _ExerciseCard extends StatelessWidget {
       child: InkWell(
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => ExercisePage(exercise: exercise),
+            builder: (_) => ExercisePage(exercise: exercise, store: store),
           ),
         ),
         child: Column(

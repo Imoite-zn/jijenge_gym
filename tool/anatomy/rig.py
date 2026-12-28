@@ -295,6 +295,16 @@ def split_squat(s):                   # s = 0 tall, 1 rear knee near the floor
     return b, eq
 
 
+def stand(s):                         # relaxed pose for the progress figure
+    b = Body(V(0, .948, 0), 0, 0, head=0)
+    stance(b, .110, -.015, 10)
+    for q in 'LR':
+        M = np.eye(3) if q == 'L' else MIR
+        g = M @ b.place('hum_' + q) + V(.200, -ARM_LEN * .94, .040)
+        b.arm(q, g, V(.25, 0, 1), V(.3, 0, -1))
+    return b, {}
+
+
 # id -> (pose function, seconds towards s=1, hold, seconds back, hold)
 EXERCISES = {
     'back_squat': (squat, 1.6, .25, 1.2, .5),
@@ -305,6 +315,7 @@ EXERCISES = {
     'barbell_row': (row_, 1.0, .35, 1.4, .3),
     'dumbbell_curl': (curl, 1.1, .3, 1.6, .35),
     'split_squat': (split_squat, 1.4, .25, 1.1, .4),
+    'stand': (stand, 1., 0, 1., 0),
 }
 
 

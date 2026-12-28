@@ -1,22 +1,35 @@
 import 'package:flutter/material.dart';
 
+import '../progress/plan_page.dart';
+import '../progress/training.dart';
 import 'anatomy_viewer.dart';
 import 'exercise.dart';
 
 /// One exercise: the 3D model with the muscles it works and how to do it.
 class ExercisePage extends StatelessWidget {
-  const ExercisePage({super.key, required this.exercise});
+  const ExercisePage({super.key, required this.exercise, required this.store});
 
   final Exercise exercise;
+  final TrainingStore store;
 
   @override
   Widget build(BuildContext context) {
     final viewer = ColoredBox(
       color: AnatomyViewer.background,
-      child: AnatomyViewer(exercise: exercise),
+      child: AnatomyViewer.exercise(exercise),
     );
     return Scaffold(
-      appBar: AppBar(title: Text(exercise.name)),
+      appBar: AppBar(
+        title: Text(exercise.name),
+        actions: [
+          TextButton.icon(
+            icon: const Icon(Icons.add),
+            label: const Text('Log sets'),
+            onPressed: () => showLogSheet(context, store, exercise),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: LayoutBuilder(
         builder: (context, size) {
           final wide = size.maxWidth > size.maxHeight && size.maxWidth >= 700;

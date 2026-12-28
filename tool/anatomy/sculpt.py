@@ -135,7 +135,8 @@ def belly(c, half, w, thick):
 def muscle(rows, outward, joints, nu=14, nv=22, inner=0.35, tendon=(.06, .08)):
     """Loft a closed muscle belly through rows; fibres run along v.
 
-    Returns verts, faces, normals, uv, weights (N, J) and a per-face tendon mask.
+    Returns verts, faces, normals, uv, weights (N, J), a per-face tendon mask and
+    the per-vertex offset that doubles the thickness of the belly.
     outward is a point or direction hint: a callable p -> outward vector.
     """
     phi = np.linspace(0, 2 * np.pi, 2 * nu + 1)
@@ -173,7 +174,8 @@ def muscle(rows, outward, joints, nu=14, nv=22, inner=0.35, tendon=(.06, .08)):
     n = n + 0.6 * h
     n /= np.linalg.norm(n, axis=2, keepdims=True)
     off = np.where(side > 0, side, side * inner)[None, :] * T[:, None]
-    P = S + n * off[..., None]
+    swell = n * off[..., None]
+    P = S + swell
     M = P.shape[1]
     idx = np.arange(nv * M).reshape(nv, M)
     a, b, c, d = idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]
@@ -205,4 +207,4 @@ def muscle(rows, outward, joints, nu=14, nv=22, inner=0.35, tendon=(.06, .08)):
     G[:, 0] = G[:, -1] = G[:, 0] + G[:, -1]
     N = G.reshape(-1, 3)
     N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12)
-    return v, F, N, uv.reshape(-1, 2), W.reshape(-1, len(joints)), ten
+    return v, F, N, uv.reshape(-1, 2), W.reshape(-1, len(joints)), ten, swell.reshape(-1, 3)

@@ -17,11 +17,16 @@ samples, guidance on mobile development, and a full API reference.
 
 ## Design
 
-Colours, type and control styles live in `lib/theme.dart`; screens should not
-set their own. Plate yellow leads. Red, blue and green mean main mover, helper
+Colours, type and control styles live in `lib/theme.dart`, with a light and a dark
+theme; screens read them from `context.colors`. Plate yellow leads. Red, blue and green mean main mover, helper
 and stabiliser everywhere, and the same values appear in
 `assets/workout/viewer.js`. The font is Archivo (SIL Open Font License) and the
 icons are Lucide.
+
+Some behaviour is modelled on web UI libraries, rewritten for Flutter: search
+(`lib/search/`, Ctrl+K or Cmd+K) on cmdk, messages (`lib/toast.dart`) on Sonner,
+hold-to-repeat number buttons on Mantine, slider keys on Radix Primitives and
+named theme colours on daisyUI.
 
 ## Workout module
 

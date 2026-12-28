@@ -1,4 +1,5 @@
-// Renders assets/workout/thumbs/*.webp from the model with the app's own viewer.
+// Renders assets/workout/thumbs/ (and thumbs/dark/ for the dark theme) from the
+// model with the app's own viewer.
 //   node tool/anatomy/render_thumbnails.js path/to/model-viewer.min.js
 // Needs Playwright with Chromium. The viewer file ships with model_viewer_plus.
 const fs = require('fs'), http = require('http'), path = require('path');
@@ -27,7 +28,8 @@ const MOMENT = {deadlift: 1.1, bench_press: 1.0, overhead_press: 0.75, dumbbell_
   const browser = await chromium.launch({args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
   const page = await browser.newPage({viewport: {width: 480, height: 480}, deviceScaleFactor: 2});
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
-  for (const e of exercises) {
+  fs.mkdirSync(path.join(assets, 'thumbs/dark'), {recursive: true});
+  for (const e of exercises.flatMap((x) => [x, {...x, dark: true}])) {
     const url = await page.evaluate(async ([e, t]) => {
       document.querySelector('model-viewer')?.remove();
       const v = document.createElement('model-viewer');
@@ -44,7 +46,7 @@ const MOMENT = {deadlift: 1.1, bench_press: 1.0, overhead_press: 0.75, dumbbell_
       await new Promise((r) => setTimeout(r, 500));
       return v.toDataURL('image/webp', 0.85);
     }, [e, MOMENT[e.id] ?? 1.6]);
-    fs.writeFileSync(path.join(assets, 'thumbs', `${e.id}.webp`), Buffer.from(url.split(',')[1], 'base64'));
+    fs.writeFileSync(path.join(assets, 'thumbs', e.dark ? 'dark' : '', `${e.id}.webp`), Buffer.from(url.split(',')[1], 'base64'));
   }
   await browser.close();
   server.close();

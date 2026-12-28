@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../toast.dart';
 import 'training.dart';
 
 /// Body and diet details behind the growth estimate.
@@ -90,7 +91,9 @@ class _ProfilePageState extends State<ProfilePage> {
         proteinG: _read(_protein)!,
       ),
     );
-    if (mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    showToast(context, 'Body and diet saved');
+    Navigator.of(context).pop();
   }
 
   @override

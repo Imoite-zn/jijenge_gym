@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import '../toast.dart';
 import '../workout/exercise.dart';
 import 'number_stepper.dart';
 import 'training.dart';
@@ -44,6 +45,16 @@ class PlanPage extends StatelessWidget {
     );
   }
 
+  void _remove(BuildContext context, Exercise e, PlanItem item) {
+    store.setPlanItem(e.id, null);
+    showToast(
+      context,
+      '${e.name} removed',
+      action: 'Undo',
+      onAction: () => store.setPlanItem(e.id, item),
+    );
+  }
+
   Widget _exercise(BuildContext context, Exercise e) {
     final item = store.plan[e.id];
     void set({int? days, int? sets, int? reps}) => store.setPlanItem(
@@ -62,20 +73,22 @@ class PlanPage extends StatelessWidget {
             width: 60,
             height: 60,
             decoration: BoxDecoration(
-              color: item == null ? Jijenge.field : Jijenge.yellow,
+              color: item == null ? context.colors.field : Jijenge.yellow,
               borderRadius: BorderRadius.circular(6),
             ),
             clipBehavior: Clip.antiAlias,
             child: Transform.scale(
               scale: 1.35,
-              child: Image.asset(e.thumbnail, excludeFromSemantics: true),
+              child: Image.asset(
+                item == null ? e.thumbnail(context) : e.lightThumbnail,
+                excludeFromSemantics: true,
+              ),
             ),
           ),
           title: Text(e.name, style: Theme.of(context).textTheme.titleMedium),
           value: item != null,
-          onChanged: (on) => on
-              ? set(days: 2, sets: 3, reps: 10)
-              : store.setPlanItem(e.id, null),
+          onChanged: (on) =>
+              on ? set(days: 2, sets: 3, reps: 10) : _remove(context, e, item!),
         ),
         if (item != null)
           Padding(

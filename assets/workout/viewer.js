@@ -2,7 +2,10 @@
 // mobile WebView (injected by AnatomyViewer), on web (script tag in
 // web/index.html) and in tool/anatomy/render_thumbnails.js.
 (() => {
-  const ROLE = {primary: '#c8362f', secondary: '#2b5fc4', stabilizers: '#1f9d6b'};
+  const LIGHT = {primary: '#c8362f', secondary: '#2b5fc4', stabilizers: '#1f9d6b'};
+  const DARK = {primary: '#e0473f', secondary: '#4f83e8', stabilizers: '#2fae7c'};
+  const DARK_IRON = '#a3a7ad'; // black plates would vanish on a dark page
+  let ROLE = LIGHT;
   const REST = '#d8cdc0', TENDON = '#e6dbcc';
   const FIXED = new Set(['bone', 'ink', 'steel', 'iron', 'pad']);
 
@@ -12,6 +15,7 @@
       if (!focus || id === focus) colour[id] = ROLE[role];
     }
     for (const material of viewer.model.materials) {
+      if (material.name === 'iron' && ROLE === DARK) material.pbrMetallicRoughness.setBaseColorFactor(DARK_IRON);
       if (FIXED.has(material.name)) continue;
       const [, layer, id] = material.name.match(/^(?:(ink|tendon)_)?(.*)$/);
       const visible = showAll || id in colour;
@@ -61,7 +65,8 @@
     const isFigure = 'sizes' in exercise;
     viewer.dataset.ready = isFigure ? 'figure' : 'exercise';
     if (isFigure) sizes = exercise.sizes;
-    focus = null;
+    focus = exercise.focus ?? null;
+    ROLE = exercise.dark ? DARK : LIGHT;
     let showAll = isFigure;
     const start = () => {
       paint(viewer, exercise, showAll, isFigure ? null : focus);

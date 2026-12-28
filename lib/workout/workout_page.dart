@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../progress/training.dart';
 import '../theme.dart';
@@ -14,11 +15,13 @@ class WorkoutPage extends StatefulWidget {
     required this.store,
     required this.catalogue,
     required this.onPlan,
+    required this.onSearch,
   });
 
   final TrainingStore store;
   final Catalogue catalogue;
   final VoidCallback onPlan;
+  final VoidCallback onSearch;
 
   @override
   State<WorkoutPage> createState() => _WorkoutPageState();
@@ -105,8 +108,9 @@ class _WorkoutPageState extends State<WorkoutPage> {
   }
 
   /// The one loud element of the app: a plate-yellow field with the next lift.
+  /// Yellow in both themes, so what sits on it always uses the light one.
   Widget _hero(List<Exercise> all) {
-    final text = Theme.of(context).textTheme;
+    final text = Jijenge.light.textTheme;
     final store = widget.store;
     final next = store.nextUp;
     final hasPlan = store.plan.isNotEmpty;
@@ -135,70 +139,106 @@ class _WorkoutPageState extends State<WorkoutPage> {
         widget.onPlan,
       ),
     };
-    return ColoredBox(
-      color: Jijenge.yellow,
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-              child: Text(title, style: Jijenge.cast(32)),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: 20),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: 5,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 10),
-                        Text(line, style: text.bodyLarge),
-                        const SizedBox(height: 18),
-                        FilledButton(onPressed: onTap, child: Text(action)),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    flex: 6,
-                    // A set height, so nothing jumps when the image loads.
-                    child: SizedBox(
-                      height: 200,
-                      child: Image.asset(
-                        exercise.thumbnail,
-                        excludeFromSemantics: true,
-                        filterQuality: FilterQuality.medium,
+    return Theme(
+      data: Jijenge.light,
+      child: ColoredBox(
+        color: Jijenge.yellow,
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 9),
+                        child: Text(
+                          title,
+                          style: Jijenge.cast(30, Jijenge.onYellow),
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            if (hasPlan) ...[
-              const SizedBox(height: 12),
-              LoadedBar(
-                done: store.finishedThisWeek,
-                planned: store.plannedThisWeek,
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
-                child: Text(
-                  '${store.finishedThisWeek} of ${store.plannedThisWeek} '
-                  'planned lifts done this week',
-                  style: text.titleMedium,
+                    IconButton(
+                      icon: const Icon(LucideIcons.search),
+                      color: Jijenge.onYellow,
+                      tooltip: 'Search',
+                      onPressed: widget.onSearch,
+                    ),
+                    _themeMenu(),
+                  ],
                 ),
               ),
-            ] else
-              const SizedBox(height: 20),
-          ],
+              Padding(
+                padding: const EdgeInsets.only(left: 20),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 5,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 10),
+                          Text(line, style: text.bodyLarge),
+                          const SizedBox(height: 18),
+                          FilledButton(onPressed: onTap, child: Text(action)),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      flex: 6,
+                      // A set height, so nothing jumps when the image loads.
+                      child: SizedBox(
+                        height: 200,
+                        child: Image.asset(
+                          exercise.lightThumbnail,
+                          excludeFromSemantics: true,
+                          filterQuality: FilterQuality.medium,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (hasPlan) ...[
+                const SizedBox(height: 12),
+                LoadedBar(
+                  done: store.finishedThisWeek,
+                  planned: store.plannedThisWeek,
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+                  child: Text(
+                    '${store.finishedThisWeek} of ${store.plannedThisWeek} '
+                    'planned lifts done this week',
+                    style: text.titleMedium,
+                  ),
+                ),
+              ] else
+                const SizedBox(height: 20),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  Widget _themeMenu() => PopupMenuButton<ThemeMode>(
+    icon: const Icon(LucideIcons.sunMoon),
+    iconColor: Jijenge.onYellow,
+    tooltip: 'Light or dark',
+    initialValue: widget.store.theme,
+    onSelected: widget.store.setTheme,
+    itemBuilder: (_) => const [
+      PopupMenuItem(value: ThemeMode.system, child: Text('Match my phone')),
+      PopupMenuItem(value: ThemeMode.light, child: Text('Light')),
+      PopupMenuItem(value: ThemeMode.dark, child: Text('Dark')),
+    ],
+  );
 
   Widget _tile(Exercise exercise) {
     final text = Theme.of(context).textTheme;
@@ -219,11 +259,11 @@ class _WorkoutPageState extends State<WorkoutPage> {
               child: Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: Jijenge.field,
+                  color: context.colors.field,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Image.asset(
-                  exercise.thumbnail,
+                  exercise.thumbnail(context),
                   excludeFromSemantics: true,
                   filterQuality: FilterQuality.medium,
                 ),

@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme.dart';
+import '../workout/exercise.dart';
 import 'growth.dart';
 
-/// Expected growth of one muscle over the year. Drag, or use the arrow keys,
-/// to move through the weeks. Logged weeks are solid, the forecast is dashed,
+/// Expected growth of one muscle over the year. Drag to move through the
+/// weeks, or use the arrow keys (with Shift for 4 weeks), Page Up and Page
+/// Down (13 weeks), Home and End. Logged weeks are solid, the forecast is dashed,
 /// and the band covers where most people land.
 class GrowthChart extends StatelessWidget {
   const GrowthChart({
@@ -51,13 +53,18 @@ class GrowthChart extends StatelessWidget {
       child: Focus(
         onKeyEvent: (_, event) {
           if (event is KeyUpEvent) return KeyEventResult.ignored;
-          final step = switch (event.logicalKey) {
-            LogicalKeyboardKey.arrowRight => 1,
-            LogicalKeyboardKey.arrowLeft => -1,
-            _ => 0,
+          final stride = HardwareKeyboard.instance.isShiftPressed ? 4 : 1;
+          final to = switch (event.logicalKey) {
+            LogicalKeyboardKey.arrowRight => week + stride,
+            LogicalKeyboardKey.arrowLeft => week - stride,
+            LogicalKeyboardKey.pageUp => week + 13,
+            LogicalKeyboardKey.pageDown => week - 13,
+            LogicalKeyboardKey.home => 0,
+            LogicalKeyboardKey.end => _last,
+            _ => null,
           };
-          if (step == 0) return KeyEventResult.ignored;
-          _go(week + step);
+          if (to == null) return KeyEventResult.ignored;
+          _go(to);
           return KeyEventResult.handled;
         },
         child: Builder(
@@ -76,6 +83,8 @@ class GrowthChart extends StatelessWidget {
                   size: Size(size.maxWidth, _height),
                   painter: _ChartPainter(
                     this,
+                    colors: context.colors,
+                    red: MuscleRole.primary.color(context),
                     focused: Focus.of(context).hasPrimaryFocus,
                     scaler: MediaQuery.textScalerOf(context),
                   ),
@@ -90,9 +99,17 @@ class GrowthChart extends StatelessWidget {
 }
 
 class _ChartPainter extends CustomPainter {
-  _ChartPainter(this.chart, {required this.focused, required this.scaler});
+  _ChartPainter(
+    this.chart, {
+    required this.colors,
+    required this.red,
+    required this.focused,
+    required this.scaler,
+  });
 
   final GrowthChart chart;
+  final AppColors colors;
+  final Color red;
   final bool focused;
   final TextScaler scaler;
 
@@ -111,10 +128,10 @@ class _ChartPainter extends CustomPainter {
       final painter = TextPainter(
         text: TextSpan(
           text: text,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Archivo',
             fontSize: 12,
-            color: Jijenge.muted,
+            color: colors.muted,
           ),
         ),
         textScaler: scaler.clamp(maxScaleFactor: 1.3),
@@ -128,7 +145,7 @@ class _ChartPainter extends CustomPainter {
     }
 
     final grid = Paint()
-      ..color = Jijenge.line
+      ..color = colors.line
       ..strokeWidth = 1;
     for (final part in [0.0, 0.5, 1.0]) {
       final gain = chart.top * part;
@@ -157,11 +174,11 @@ class _ChartPainter extends CustomPainter {
     }
     canvas.drawPath(
       band..close(),
-      Paint()..color = Jijenge.red.withValues(alpha: 0.16),
+      Paint()..color = red.withValues(alpha: 0.16),
     );
 
     final line = Paint()
-      ..color = Jijenge.red
+      ..color = red
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
     for (var w = 0; w < last; w++) {
@@ -176,12 +193,12 @@ class _ChartPainter extends CustomPainter {
         Offset(at.dx, plot.top),
         Offset(at.dx, plot.bottom),
         Paint()
-          ..color = Jijenge.ink
+          ..color = colors.ink
           ..strokeWidth = 1.5,
       )
-      ..drawCircle(at, focused ? 13 : 11, Paint()..color = Colors.white)
-      ..drawCircle(at, focused ? 11 : 9, Paint()..color = Jijenge.ink)
-      ..drawCircle(at, 3, Paint()..color = Colors.white);
+      ..drawCircle(at, focused ? 13 : 11, Paint()..color = colors.page)
+      ..drawCircle(at, focused ? 11 : 9, Paint()..color = colors.ink)
+      ..drawCircle(at, 3, Paint()..color = colors.page);
   }
 
   @override

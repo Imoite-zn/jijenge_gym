@@ -17,7 +17,7 @@ class AnatomyViewer extends StatefulWidget {
   AnatomyViewer.exercise(Exercise exercise, {super.key, this.focus})
     : scene = exercise.json,
       label = '3D anatomy model performing a ${exercise.name}',
-      thumbnail = exercise.thumbnail,
+      thumbnail = exercise.id,
       sizes = null;
 
   /// [sizes] maps muscle id to (relative size change, highlight 0..1).
@@ -41,6 +41,8 @@ class AnatomyViewer extends StatefulWidget {
 
   final Map<String, dynamic> scene;
   final String label;
+
+  /// Clip shown as a still image where 3D is not available.
   final String? thumbnail;
   final Map<String, (double, double)>? sizes;
 
@@ -94,17 +96,23 @@ class _AnatomyViewerState extends State<AnatomyViewer> {
       final thumbnail = widget.thumbnail;
       return thumbnail == null
           ? const Center(child: Text('The 3D view needs a phone or browser.'))
-          : Image.asset(thumbnail, semanticLabel: widget.label);
+          : Image.asset(
+              thumbnailOf(thumbnail, context),
+              semanticLabel: widget.label,
+            );
     }
     return FutureBuilder(
       future: _script,
       builder: (context, script) {
         if (!script.hasData) return const SizedBox.expand();
         final scene = widget.scene;
+        final colors = context.colors;
         return ModelViewer(
+          // Changing the theme reloads the viewer in the new colours.
+          key: ValueKey(colors.isDark),
           src: '${kIsWeb ? 'assets/' : ''}assets/workout/anatomy.glb',
           alt: widget.label,
-          backgroundColor: Jijenge.field,
+          backgroundColor: colors.field,
           animationName: scene['id'] as String,
           autoPlay: true,
           loading: Loading.eager,
@@ -121,8 +129,8 @@ class _AnatomyViewerState extends State<AnatomyViewer> {
           minFieldOfView: '12deg',
           maxFieldOfView: '40deg',
           shadowIntensity: 0.6,
-          innerModelViewerHtml: _controls(),
-          relatedCss: _css,
+          innerModelViewerHtml: _controls(colors.isDark),
+          relatedCss: _css(colors),
           relatedJs: script.data,
           onWebViewCreated: (controller) =>
               _runScript = controller.runJavaScript,
@@ -135,10 +143,14 @@ class _AnatomyViewerState extends State<AnatomyViewer> {
     );
   }
 
-  String _controls() {
+  String _controls(bool dark) {
     final isFigure = widget.sizes != null;
     final data = const HtmlEscape().convert(
-      jsonEncode({...widget.scene, if (isFigure) 'sizes': _sizes}),
+      jsonEncode({
+        ...widget.scene,
+        'dark': dark,
+        if (isFigure) 'sizes': _sizes else 'focus': widget.focus,
+      }),
     );
     const playback = '''
   <button data-action="play">Pause</button>
@@ -153,13 +165,17 @@ class _AnatomyViewerState extends State<AnatomyViewer> {
 </div>''';
   }
 
-  static const _css = '''
-model-viewer { --progress-bar-color: #1d1a19; --poster-color: #e9e8e4; }
+  static String _hex(Color c) =>
+      '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+
+  static String _css(AppColors c) =>
+      '''
+model-viewer { --progress-bar-color: ${_hex(c.ink)}; --poster-color: ${_hex(c.field)}; }
 .bar { position: absolute; left: 10px; right: 10px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
 .bar span { flex: 1; }
-.bar button { font: 600 12px system-ui, sans-serif; min-height: 44px; padding: 0 8px; color: #1d1a19;
-  background: #fff; border: 0; border-radius: 6px; }
-.bar button[aria-pressed=true] { color: #fff; background: #1d1a19; }
-.bar button:focus-visible { outline: 2px solid #1d1a19; outline-offset: 2px; }
+.bar button { font: 600 12px system-ui, sans-serif; min-height: 44px; padding: 0 8px; color: ${_hex(c.ink)};
+  background: ${_hex(c.page)}; border: 0; border-radius: 6px; }
+.bar button[aria-pressed=true] { color: ${_hex(c.page)}; background: ${_hex(c.ink)}; }
+.bar button:focus-visible { outline: 2px solid ${_hex(c.ink)}; outline-offset: 2px; }
 ''';
 }

@@ -35,7 +35,8 @@ void main() {
       for (final role in MuscleRole.values) {
         expect(names('materials'), containsAll(e.json[role.name] as List));
       }
-      await rootBundle.load(e.thumbnail);
+      await rootBundle.load(e.lightThumbnail);
+      await rootBundle.load('assets/workout/thumbs/dark/${e.id}.webp');
     }
   });
 

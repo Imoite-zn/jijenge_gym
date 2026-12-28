@@ -63,6 +63,7 @@ flutter:
   assets:
     - assets/workout/
     - assets/workout/thumbs/
+    - assets/workout/thumbs/dark/
     - assets/fonts/OFL.txt
 
   fonts:

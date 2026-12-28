@@ -34,9 +34,9 @@ class _BarPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final ink = Paint()..color = Jijenge.ink;
+    final ink = Paint()..color = Jijenge.onYellow;
     final outline = Paint()
-      ..color = Jijenge.ink.withValues(alpha: 0.45)
+      ..color = Jijenge.onYellow.withValues(alpha: 0.45)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     final mid = size.height / 2;

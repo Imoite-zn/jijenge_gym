@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../toast.dart';
 import '../workout/exercise.dart';
 import 'number_stepper.dart';
 import 'training.dart';
@@ -21,17 +22,17 @@ Future<void> showLogSheet(
   if (!context.mounted) return;
   final entry = store.logs.last;
   final sets = reps.length == 1 ? '1 set' : '${reps.length} sets';
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text('Logged $sets of ${exercise.name}'),
-        action: SnackBarAction(
-          label: 'Undo',
-          onPressed: () => store.undoLog(entry),
-        ),
-      ),
-    );
+  final planned = store.plan.containsKey(exercise.id);
+  showToast(
+    context,
+    'Logged $sets of ${exercise.name}',
+    detail: planned
+        ? '${store.finishedThisWeek} of ${store.plannedThisWeek} planned lifts '
+              'done this week'
+        : null,
+    action: 'Undo',
+    onAction: () => store.undoLog(entry),
+  );
 }
 
 class _LogSheet extends StatefulWidget {

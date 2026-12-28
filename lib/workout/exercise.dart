@@ -1,19 +1,22 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../theme.dart';
-
-/// How a muscle contributes to an exercise. Colours match `viewer.js`.
+/// How a muscle contributes to an exercise. The colours for each theme match `viewer.js`.
 enum MuscleRole {
-  primary('Main movers', Jijenge.red),
-  secondary('Helpers', Jijenge.blue),
-  stabilizers('Stabilisers', Jijenge.green);
+  primary('Main movers', Color(0xFFC8362F), Color(0xFFE0473F)),
+  secondary('Helpers', Color(0xFF2B5FC4), Color(0xFF4F83E8)),
+  stabilizers('Stabilisers', Color(0xFF1F9D6B), Color(0xFF2FAE7C));
 
-  const MuscleRole(this.label, this.color);
+  const MuscleRole(this.label, this._light, this._dark);
 
   final String label;
-  final Color color;
+  final Color _light;
+  final Color _dark;
+
+  Color color(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? _dark : _light;
 }
 
 class Muscle {
@@ -52,7 +55,16 @@ class Exercise {
   List<String> muscleIds(MuscleRole role) =>
       List<String>.from(json[role.name] as List);
 
-  String get thumbnail => 'assets/workout/thumbs/$id.webp';
+  /// For yellow backgrounds, which are the same in both themes.
+  String get lightThumbnail => 'assets/workout/thumbs/$id.webp';
+
+  String thumbnail(BuildContext context) => thumbnailOf(id, context);
+}
+
+/// Still image of a clip, drawn for the current theme.
+String thumbnailOf(String id, BuildContext context) {
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  return 'assets/workout/thumbs/${dark ? 'dark/' : ''}$id.webp';
 }
 
 /// The exercises and every muscle in the model, by id.

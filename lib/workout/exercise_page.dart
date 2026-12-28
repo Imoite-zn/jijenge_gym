@@ -14,11 +14,15 @@ class ExercisePage extends StatefulWidget {
     required this.exercise,
     required this.muscles,
     required this.store,
+    this.focus,
   });
 
   final Exercise exercise;
   final Map<String, Muscle> muscles;
   final TrainingStore store;
+
+  /// Muscle to show on its own at first.
+  final String? focus;
 
   @override
   State<ExercisePage> createState() => _ExercisePageState();
@@ -26,14 +30,14 @@ class ExercisePage extends StatefulWidget {
 
 class _ExercisePageState extends State<ExercisePage> {
   /// The muscle shown on its own, or null for all of them.
-  String? _focus;
+  late String? _focus = widget.focus;
 
   @override
   Widget build(BuildContext context) {
     final exercise = widget.exercise;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Jijenge.field,
+        backgroundColor: context.colors.field,
         titleSpacing: 0,
         title: Text(exercise.name),
       ),
@@ -47,7 +51,7 @@ class _ExercisePageState extends State<ExercisePage> {
               Expanded(
                 flex: 6,
                 child: ColoredBox(
-                  color: Jijenge.field,
+                  color: context.colors.field,
                   child: AnatomyViewer.exercise(exercise, focus: _focus),
                 ),
               ),
@@ -82,7 +86,7 @@ class _ExercisePageState extends State<ExercisePage> {
                 height: 14,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: role.color, width: 5),
+                  border: Border.all(color: role.color(context), width: 5),
                 ),
               ),
               const SizedBox(width: 8),
@@ -141,7 +145,7 @@ class _MuscleFacts extends StatelessWidget {
       margin: const EdgeInsets.only(top: 6),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Jijenge.field,
+        color: context.colors.field,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Column(

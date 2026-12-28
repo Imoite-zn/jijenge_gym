@@ -49,7 +49,7 @@ class _ProgressPageState extends State<ProgressPage> {
         final profile = store.profile;
         return Scaffold(
           appBar: AppBar(
-            backgroundColor: Jijenge.field,
+            backgroundColor: context.colors.field,
             title: const Text('Progress'),
             actions: [
               if (profile != null)
@@ -99,7 +99,7 @@ class _ProgressPageState extends State<ProgressPage> {
     final start = model.startingSize;
     final scale = _exaggerate ? _exaggeration : 1;
     final viewer = ColoredBox(
-      color: Jijenge.field,
+      color: context.colors.field,
       child: AnatomyViewer.figure(
         label: 'Your 3D figure at week $_week',
         sizes: {
@@ -184,7 +184,10 @@ class _ProgressPageState extends State<ProgressPage> {
               color: Jijenge.yellow,
               borderRadius: BorderRadius.circular(6),
             ),
-            child: Text(tip, style: text.bodyMedium),
+            child: Text(
+              tip,
+              style: text.bodyMedium?.copyWith(color: Jijenge.onYellow),
+            ),
           ),
         const SizedBox(height: 24),
         Row(
@@ -311,7 +314,9 @@ class _MuscleRow extends StatelessWidget {
                 child: Container(
                   height: 6,
                   decoration: BoxDecoration(
-                    color: Jijenge.red.withValues(alpha: selected ? 1 : 0.45),
+                    color: MuscleRole.primary
+                        .color(context)
+                        .withValues(alpha: selected ? 1 : 0.45),
                     borderRadius: const BorderRadius.horizontal(
                       right: Radius.circular(4),
                     ),
@@ -342,19 +347,19 @@ class _Prompt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: Jijenge.field,
+      color: context.colors.field,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
             child: Image.asset(
-              'assets/workout/thumbs/stand.webp',
+              thumbnailOf('stand', context),
               excludeFromSemantics: true,
               filterQuality: FilterQuality.medium,
             ),
           ),
           Container(
-            color: Colors.white,
+            color: context.colors.page,
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show ChangeNotifier, ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum Sex { male, female }
@@ -106,6 +106,7 @@ class TrainingStore extends ChangeNotifier {
   static const _key = 'training.v1';
 
   final DateTime Function() now;
+  ThemeMode theme = ThemeMode.system;
   BodyProfile? profile;
   Map<String, PlanItem> plan = {};
   List<SessionLog> logs = [];
@@ -117,6 +118,7 @@ class TrainingStore extends ChangeNotifier {
     final source = (await SharedPreferences.getInstance()).getString(_key);
     if (source == null) return;
     final j = jsonDecode(source) as Map<String, dynamic>;
+    theme = ThemeMode.values.asNameMap()[j['theme']] ?? ThemeMode.system;
     profile = j['profile'] == null
         ? null
         : BodyProfile.fromJson(j['profile'] as Map<String, dynamic>);
@@ -137,12 +139,18 @@ class TrainingStore extends ChangeNotifier {
     await (await SharedPreferences.getInstance()).setString(
       _key,
       jsonEncode({
+        'theme': theme.name,
         'profile': profile?.toJson(),
         'plan': plan.map((id, item) => MapEntry(id, item.toJson())),
         'logs': [for (final log in logs) log.toJson()],
         'start': start?.toIso8601String(),
       }),
     );
+  }
+
+  Future<void> setTheme(ThemeMode value) {
+    theme = value;
+    return _save();
   }
 
   Future<void> setProfile(BodyProfile value) {

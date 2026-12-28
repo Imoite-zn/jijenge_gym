@@ -25,10 +25,18 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Jijenge Gym',
-      theme: Jijenge.theme,
-      home: Home(store: store),
+    return ListenableBuilder(
+      listenable: store,
+      child: Home(store: store),
+      builder: (_, home) => MaterialApp(
+        title: 'Jijenge Gym',
+        theme: Jijenge.light,
+        darkTheme: Jijenge.dark,
+        themeMode: store.theme,
+        // No fade: the 3D viewer loads once, with the colours it is given.
+        themeAnimationDuration: Duration.zero,
+        home: home,
+      ),
     );
   }
 }

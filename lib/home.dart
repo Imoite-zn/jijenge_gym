@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'progress/plan_page.dart';
+import 'progress/profile_page.dart';
 import 'progress/progress_page.dart';
 import 'progress/training.dart';
+import 'search/search_page.dart';
 import 'workout/exercise.dart';
+import 'workout/exercise_page.dart';
 import 'workout/workout_page.dart';
 
 /// The three main tabs.
@@ -19,7 +23,134 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   late final Future<Catalogue> _catalogue = loadCatalogue();
+  Catalogue? _loaded;
   int _tab = 0;
+  bool _searching = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _catalogue.then<void>((c) => _loaded = c, onError: (_) {});
+    HardwareKeyboard.instance.addHandler(_shortcut);
+  }
+
+  @override
+  void dispose() {
+    HardwareKeyboard.instance.removeHandler(_shortcut);
+    super.dispose();
+  }
+
+  /// Ctrl+K or Cmd+K opens search from any tab.
+  bool _shortcut(KeyEvent event) {
+    final keys = HardwareKeyboard.instance;
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.keyK ||
+        !(keys.isControlPressed || keys.isMetaPressed) ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return false;
+    }
+    _search();
+    return true;
+  }
+
+  Future<void> _search() async {
+    final catalogue = _loaded;
+    if (catalogue == null || _searching) return;
+    _searching = true;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (context) => SearchPage(items: _items(context, catalogue)),
+      ),
+    );
+    _searching = false;
+  }
+
+  List<SearchItem> _items(BuildContext searchContext, Catalogue catalogue) {
+    final (:exercises, :muscles) = catalogue;
+    final store = widget.store;
+    void openPage(Widget page) => Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => page));
+    void openExercise(Exercise e, [String? focus]) => openPage(
+      ExercisePage(exercise: e, muscles: muscles, store: store, focus: focus),
+    );
+
+    /// The exercise that works a muscle hardest.
+    Exercise? bestFor(String id) {
+      for (final role in MuscleRole.values) {
+        for (final e in exercises) {
+          if (e.muscleIds(role).contains(id)) return e;
+        }
+      }
+      return null;
+    }
+
+    SearchItem tab(int index, String title, IconData icon, String keywords) =>
+        SearchItem(
+          group: 'Pages',
+          title: title,
+          icon: icon,
+          keywords: keywords,
+          onSelect: () => setState(() => _tab = index),
+        );
+
+    return [
+      for (final e in exercises)
+        SearchItem(
+          group: 'Exercises',
+          title: e.name,
+          detail: e
+              .muscleIds(MuscleRole.primary)
+              .map((id) => muscles[id]!.name)
+              .join(', '),
+          keywords: [
+            e.equipment,
+            for (final id in e.muscleIds(MuscleRole.primary))
+              '${muscles[id]!.name} ${muscles[id]!.group}',
+          ].join(' '),
+          image: e.thumbnail(searchContext),
+          onSelect: () => openExercise(e),
+        ),
+      for (final MapEntry(key: id, value: muscle) in muscles.entries)
+        if (bestFor(id) case final e?)
+          SearchItem(
+            group: 'Muscles',
+            title: muscle.name,
+            detail: 'See it work in the ${e.name.toLowerCase()}',
+            keywords: '${muscle.group} ${id.replaceAll('_', ' ')}',
+            icon: LucideIcons.bicepsFlexed,
+            onSelect: () => openExercise(e, id),
+          ),
+      tab(0, 'Workouts', LucideIcons.dumbbell, 'home exercises library'),
+      tab(
+        1,
+        'Weekly plan',
+        LucideIcons.calendarDays,
+        'schedule sets reps days',
+      ),
+      tab(2, 'Progress', LucideIcons.trendingUp, 'growth gains forecast'),
+      SearchItem(
+        group: 'Pages',
+        title: 'Body and diet',
+        icon: LucideIcons.userRound,
+        keywords: 'profile weight height age protein calories food',
+        onSelect: () => openPage(ProfilePage(store: store)),
+      ),
+      for (final (mode, title, icon) in const [
+        (ThemeMode.light, 'Use the light theme', LucideIcons.sun),
+        (ThemeMode.dark, 'Use the dark theme', LucideIcons.moon),
+        (ThemeMode.system, 'Match my phone', LucideIcons.sunMoon),
+      ])
+        SearchItem(
+          group: 'Appearance',
+          title: title,
+          icon: icon,
+          keywords: 'mode colour color appearance theme',
+          onSelect: () => store.setTheme(mode),
+        ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +172,7 @@ class _HomeState extends State<Home> {
               store: store,
               catalogue: catalogue,
               onPlan: openPlan,
+              onSearch: _search,
             ),
             1 => PlanPage(store: store, exercises: catalogue.exercises),
             _ => ProgressPage(

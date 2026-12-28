@@ -1,0 +1,49 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jijenge_gym/main.dart';
+import 'package:jijenge_gym/workout/exercise.dart';
+
+/// The JSON chunk of the shipped model.
+Map<String, dynamic> readModel() {
+  final bytes = File('assets/workout/anatomy.glb').readAsBytesSync();
+  final length = ByteData.sublistView(bytes).getUint32(12, Endian.little);
+  return jsonDecode(utf8.decode(bytes.sublist(20, 20 + length)))
+      as Map<String, dynamic>;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('the model has a clip and materials for every exercise', () async {
+    final model = readModel();
+    Set<String> names(String key) => {
+      for (final item in model[key] as List) (item as Map)['name'] as String,
+    };
+    final exercises = await loadExercises();
+    expect(exercises.map((e) => e.id).toSet(), names('animations'));
+    for (final e in exercises) {
+      for (final role in MuscleRole.values) {
+        expect(names('materials'), containsAll(e.json[role.name] as List));
+      }
+      await rootBundle.load(e.thumbnail);
+    }
+  });
+
+  testWidgets('opens an exercise from the library', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    await tester.runAsync(() async {
+      await tester.pumpWidget(const MyApp());
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Back squat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Main movers'), findsOneWidget);
+    expect(find.text('Quads, Glutes'), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
+  });
+}

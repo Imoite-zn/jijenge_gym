@@ -1,10 +1,18 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import 'home.dart';
 import 'progress/training.dart';
-import 'workout/workout_page.dart';
+import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Archivo',
+    ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+  });
   final store = TrainingStore();
   await store.load();
   runApp(MyApp(store: store));
@@ -19,13 +27,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Jijenge Gym',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFA64F49),
-          surface: const Color(0xFFFAF9F7),
-        ),
-      ),
-      home: WorkoutPage(store: store),
+      theme: Jijenge.theme,
+      home: Home(store: store),
     );
   }
 }

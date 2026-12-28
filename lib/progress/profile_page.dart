@@ -62,7 +62,6 @@ class _ProfilePageState extends State<ProfilePage> {
           helperText: help,
           helperMaxLines: 3,
           errorMaxLines: 3,
-          border: const OutlineInputBorder(),
         ),
         validator: (text) {
           if (optional && (text ?? '').trim().isEmpty) return null;
@@ -99,7 +98,7 @@ class _ProfilePageState extends State<ProfilePage> {
     final text = Theme.of(context).textTheme;
     final kcal = _balance.round();
     return Scaffold(
-      appBar: AppBar(title: const Text('Body and diet')),
+      appBar: AppBar(titleSpacing: 0, title: const Text('Body and diet')),
       body: Form(
         key: _form,
         child: ListView(
@@ -110,7 +109,6 @@ class _ProfilePageState extends State<ProfilePage> {
               decoration: const InputDecoration(
                 labelText: 'Sex',
                 helperText: 'Sets the typical lean mass we compare you with.',
-                border: OutlineInputBorder(),
               ),
               items: const [
                 DropdownMenuItem(value: Sex.female, child: Text('Female')),
@@ -144,7 +142,6 @@ class _ProfilePageState extends State<ProfilePage> {
               isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Lifting experience',
-                border: OutlineInputBorder(),
               ),
               items: [
                 for (final e in Experience.values)
@@ -153,7 +150,7 @@ class _ProfilePageState extends State<ProfilePage> {
               onChanged: (value) => _experience = value!,
             ),
             const SizedBox(height: 24),
-            Text('Diet', style: text.titleMedium),
+            Text('Diet', style: text.titleLarge),
             const SizedBox(height: 12),
             _number(_protein, 'Protein per day', 'g', 20, 400),
             Text(switch (kcal) {

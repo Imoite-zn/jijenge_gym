@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jijenge_gym/main.dart';
 import 'package:jijenge_gym/progress/growth.dart';
+import 'package:jijenge_gym/progress/growth_chart.dart';
 import 'package:jijenge_gym/progress/training.dart';
 import 'package:jijenge_gym/workout/exercise.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -116,7 +117,29 @@ void main() {
     expect(again.start, monday);
   });
 
+  test('the week fills up as planned lifts are logged', () async {
+    SharedPreferences.setMockInitialValues({});
+    var now = monday;
+    final store = TrainingStore(clock: () => now);
+    await store.setPlanItem('back_squat', squats['back_squat']);
+    await store.setPlanItem(
+      'deadlift',
+      const PlanItem(days: 1, sets: 3, reps: 5),
+    );
+    await store.log('back_squat', [10]);
+    expect(store.nextUp, 'deadlift');
+    await store.log('deadlift', [5]);
+    expect(store.finishedThisWeek, 2);
+    await store.undoLog(store.logs.last);
+    expect(store.finishedThisWeek, 1);
+    now = monday.add(const Duration(days: 7));
+    expect(store.finishedThisWeek, 0);
+  });
+
   testWidgets('shows the timeline once body and plan are set', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     SharedPreferences.setMockInitialValues({});
     final store = TrainingStore();
@@ -125,23 +148,19 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 200));
     });
     await tester.pumpAndSettle();
-    await tester.runAsync(() async {
-      await tester.tap(find.text('My progress'));
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
+    await tester.tap(find.text('Progress'));
     await tester.pumpAndSettle();
-    expect(find.text('Add details'), findsOneWidget);
+    expect(find.text('Add your details'), findsOneWidget);
     await store.setProfile(body());
     await tester.pumpAndSettle();
     expect(find.text('Make a plan'), findsOneWidget);
     await store.setPlanItem('back_squat', squats['back_squat']);
     await tester.pumpAndSettle();
     expect(find.text('Week 52, if you keep going'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Quads'),
-      80,
-      scrollable: find.byType(Scrollable).last,
-    );
+    final chart = find.byType(GrowthChart);
+    await tester.tapAt(tester.getCenter(chart));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(RegExp(r'^Week 2\d, ')), findsOneWidget);
     debugDefaultTargetPlatformOverride = null;
   });
 }

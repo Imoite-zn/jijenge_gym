@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -155,6 +156,45 @@ class TrainingStore extends ChangeNotifier {
       plan[exerciseId] = item;
       start ??= now();
     }
+    return _save();
+  }
+
+  /// First moment of the current plan week.
+  DateTime get _weekStart {
+    final from = start ?? now();
+    final weeks = max(0, now().difference(from).inDays ~/ 7);
+    return from.add(Duration(days: 7 * weeks));
+  }
+
+  /// Planned sessions of an exercise finished this week.
+  int doneThisWeek(String exerciseId) {
+    final from = _weekStart;
+    final count = logs
+        .where((l) => l.exerciseId == exerciseId && !l.date.isBefore(from))
+        .length;
+    return min(count, plan[exerciseId]?.days ?? 0);
+  }
+
+  int get plannedThisWeek => plan.values.fold(0, (sum, p) => sum + p.days);
+  int get finishedThisWeek =>
+      plan.keys.fold(0, (sum, id) => sum + doneThisWeek(id));
+
+  /// The planned exercise furthest behind this week, or null when all done.
+  String? get nextUp {
+    String? best;
+    var least = 1.0;
+    plan.forEach((id, p) {
+      final share = doneThisWeek(id) / p.days;
+      if (share < least) {
+        least = share;
+        best = id;
+      }
+    });
+    return best;
+  }
+
+  Future<void> undoLog(SessionLog entry) {
+    logs = [...logs]..remove(entry);
     return _save();
   }
 

@@ -40,6 +40,9 @@ void main() {
   });
 
   testWidgets('opens an exercise from the library', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     await tester.runAsync(() async {
       await tester.pumpWidget(MyApp(store: TrainingStore()));
@@ -49,7 +52,9 @@ void main() {
     await tester.tap(find.text('Back squat'));
     await tester.pumpAndSettle();
     expect(find.text('Main movers'), findsOneWidget);
-    expect(find.text('Quads, Glutes'), findsOneWidget);
+    await tester.tap(find.text('Quads'));
+    await tester.pumpAndSettle();
+    expect(find.text('Straightens the knee'), findsOneWidget);
     debugDefaultTargetPlatformOverride = null;
   });
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
 
+import '../theme.dart';
 import 'exercise.dart';
 import 'viewer_bridge_stub.dart'
     if (dart.library.js_interop) 'viewer_bridge_web.dart';
@@ -13,7 +14,7 @@ import 'viewer_bridge_stub.dart'
 /// coloured by role, or stands still with every muscle sized individually.
 /// Falls back to a still image where no WebView is available.
 class AnatomyViewer extends StatefulWidget {
-  AnatomyViewer.exercise(Exercise exercise, {super.key})
+  AnatomyViewer.exercise(Exercise exercise, {super.key, this.focus})
     : scene = exercise.json,
       label = '3D anatomy model performing a ${exercise.name}',
       thumbnail = exercise.thumbnail,
@@ -25,6 +26,7 @@ class AnatomyViewer extends StatefulWidget {
     required Map<String, (double, double)> this.sizes,
     required this.label,
   }) : scene = _figure,
+       focus = null,
        thumbnail = null;
 
   static const _figure = <String, dynamic>{
@@ -42,7 +44,8 @@ class AnatomyViewer extends StatefulWidget {
   final String? thumbnail;
   final Map<String, (double, double)>? sizes;
 
-  static const background = Color(0xFFFAF9F7);
+  /// Id of the one muscle to show, or null for every worked muscle.
+  final String? focus;
 
   static bool get isSupported =>
       kIsWeb ||
@@ -65,20 +68,24 @@ class _AnatomyViewerState extends State<AnatomyViewer> {
   Map<String, List<double>>? get _sizes =>
       widget.sizes?.map((id, size) => MapEntry(id, [size.$1, size.$2]));
 
-  void _sendSizes() {
-    if (widget.sizes == null) return;
-    final json = jsonEncode(_sizes);
+  void _send() {
+    final kind = widget.sizes == null ? 'focus' : 'sizes';
+    final json = jsonEncode(widget.sizes == null ? widget.focus : _sizes);
     if (kIsWeb) {
-      sendSizesToPage(json);
+      sendToPage(kind, json);
     } else {
-      _runScript?.call('window.jijengeSizes && jijengeSizes($json)');
+      _runScript?.call(
+        'window.jijengeViewer && jijengeViewer("$kind", ${jsonEncode(json)})',
+      );
     }
   }
 
   @override
   void didUpdateWidget(AnatomyViewer old) {
     super.didUpdateWidget(old);
-    if (!mapEquals(old.sizes, widget.sizes)) _sendSizes();
+    if (old.focus != widget.focus || !mapEquals(old.sizes, widget.sizes)) {
+      _send();
+    }
   }
 
   @override
@@ -97,7 +104,7 @@ class _AnatomyViewerState extends State<AnatomyViewer> {
         return ModelViewer(
           src: '${kIsWeb ? 'assets/' : ''}assets/workout/anatomy.glb',
           alt: widget.label,
-          backgroundColor: AnatomyViewer.background,
+          backgroundColor: Jijenge.field,
           animationName: scene['id'] as String,
           autoPlay: true,
           loading: Loading.eager,
@@ -120,11 +127,8 @@ class _AnatomyViewerState extends State<AnatomyViewer> {
           onWebViewCreated: (controller) =>
               _runScript = controller.runJavaScript,
           javascriptChannels: {
-            // Sizes may have changed while the model was loading.
-            JavascriptChannel(
-              'ViewerReady',
-              onMessageReceived: (_) => _sendSizes(),
-            ),
+            // The state may have changed while the model was loading.
+            JavascriptChannel('ViewerReady', onMessageReceived: (_) => _send()),
           },
         );
       },
@@ -150,12 +154,12 @@ class _AnatomyViewerState extends State<AnatomyViewer> {
   }
 
   static const _css = '''
-model-viewer { --progress-bar-color: #a64f49; --poster-color: #faf9f7; }
+model-viewer { --progress-bar-color: #1d1a19; --poster-color: #e9e8e4; }
 .bar { position: absolute; left: 10px; right: 10px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
 .bar span { flex: 1; }
-.bar button { font: 600 12px system-ui, sans-serif; min-height: 44px; padding: 0 8px; color: #2b2727;
-  background: #fff; border: 1px solid #cfc8c0; border-radius: 8px; }
-.bar button[aria-pressed=true] { color: #fff; background: #2b2727; border-color: #2b2727; }
-.bar button:focus-visible { outline: 2px solid #5a64a8; outline-offset: 2px; }
+.bar button { font: 600 12px system-ui, sans-serif; min-height: 44px; padding: 0 8px; color: #1d1a19;
+  background: #fff; border: 0; border-radius: 6px; }
+.bar button[aria-pressed=true] { color: #fff; background: #1d1a19; }
+.bar button:focus-visible { outline: 2px solid #1d1a19; outline-offset: 2px; }
 ''';
 }

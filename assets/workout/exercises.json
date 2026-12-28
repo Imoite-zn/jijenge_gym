@@ -1,29 +1,173 @@
 {
   "muscles": {
-    "pectorals": "Chest",
-    "serratus": "Serratus",
-    "front_delts": "Front delts",
-    "side_delts": "Side delts",
-    "rear_delts": "Rear delts",
-    "upper_traps": "Upper traps",
-    "mid_traps": "Mid & lower traps",
-    "lats": "Lats",
-    "rotator_cuff": "Rotator cuff",
-    "erectors": "Spinal erectors",
-    "abs": "Abs",
-    "obliques": "Obliques",
-    "neck": "Neck",
-    "biceps": "Biceps",
-    "brachialis": "Brachialis",
-    "triceps": "Triceps",
-    "forearms": "Forearms",
-    "glutes": "Glutes",
-    "glute_med": "Glute medius",
-    "adductors": "Adductors",
-    "quads": "Quads",
-    "hamstrings": "Hamstrings",
-    "calves": "Calves",
-    "shins": "Shins"
+    "pectorals": {
+      "name": "Chest",
+      "group": "Chest",
+      "starts": "Collarbone, breastbone and upper ribs",
+      "attaches": "Front of the upper arm bone",
+      "does": "Brings the arm forward and across the body"
+    },
+    "serratus": {
+      "name": "Serratus",
+      "group": "Chest",
+      "starts": "Side of the upper ribs",
+      "attaches": "Inner edge of the shoulder blade",
+      "does": "Slides the shoulder blade forward and helps turn it up"
+    },
+    "front_delts": {
+      "name": "Front delts",
+      "group": "Shoulders",
+      "starts": "Outer collarbone",
+      "attaches": "Outside of the upper arm bone",
+      "does": "Raises the arm to the front"
+    },
+    "side_delts": {
+      "name": "Side delts",
+      "group": "Shoulders",
+      "starts": "Bony tip of the shoulder",
+      "attaches": "Outside of the upper arm bone",
+      "does": "Raises the arm to the side"
+    },
+    "rear_delts": {
+      "name": "Rear delts",
+      "group": "Shoulders",
+      "starts": "Ridge of the shoulder blade",
+      "attaches": "Outside of the upper arm bone",
+      "does": "Pulls the arm back"
+    },
+    "upper_traps": {
+      "name": "Upper traps",
+      "group": "Back",
+      "starts": "Base of the skull and neck",
+      "attaches": "Outer collarbone",
+      "does": "Lifts the shoulders"
+    },
+    "mid_traps": {
+      "name": "Mid and lower traps",
+      "group": "Back",
+      "starts": "Spine, from upper to mid back",
+      "attaches": "Ridge of the shoulder blade",
+      "does": "Pulls the shoulder blades back and down"
+    },
+    "lats": {
+      "name": "Lats",
+      "group": "Back",
+      "starts": "Lower spine and top of the pelvis",
+      "attaches": "Front of the upper arm bone",
+      "does": "Pulls the arm down and back"
+    },
+    "rotator_cuff": {
+      "name": "Rotator cuff",
+      "group": "Shoulders",
+      "starts": "Shoulder blade",
+      "attaches": "Top of the upper arm bone",
+      "does": "Keeps the ball of the shoulder centred and turns the arm"
+    },
+    "erectors": {
+      "name": "Spinal erectors",
+      "group": "Back",
+      "starts": "Pelvis and lower spine",
+      "attaches": "Ribs, spine and skull",
+      "does": "Straightens the back and holds it steady"
+    },
+    "abs": {
+      "name": "Abs",
+      "group": "Core",
+      "starts": "Front of the pelvis",
+      "attaches": "Lower ribs and breastbone",
+      "does": "Curls the trunk and braces it"
+    },
+    "obliques": {
+      "name": "Obliques",
+      "group": "Core",
+      "starts": "Lower ribs",
+      "attaches": "Pelvis and midline of the belly",
+      "does": "Twists and side-bends the trunk"
+    },
+    "neck": {
+      "name": "Neck",
+      "group": "Core",
+      "starts": "Breastbone and collarbone",
+      "attaches": "Skull, just behind the ear",
+      "does": "Turns and tilts the head"
+    },
+    "biceps": {
+      "name": "Biceps",
+      "group": "Arms",
+      "starts": "Shoulder blade",
+      "attaches": "Forearm, just below the elbow",
+      "does": "Bends the elbow and turns the palm up"
+    },
+    "brachialis": {
+      "name": "Brachialis",
+      "group": "Arms",
+      "starts": "Lower half of the upper arm bone",
+      "attaches": "Forearm, just below the elbow",
+      "does": "Bends the elbow in any grip"
+    },
+    "triceps": {
+      "name": "Triceps",
+      "group": "Arms",
+      "starts": "Shoulder blade and back of the upper arm",
+      "attaches": "Point of the elbow",
+      "does": "Straightens the elbow"
+    },
+    "forearms": {
+      "name": "Forearms",
+      "group": "Arms",
+      "starts": "Either side of the elbow",
+      "attaches": "Wrist and fingers",
+      "does": "Grips and moves the wrist"
+    },
+    "glutes": {
+      "name": "Glutes",
+      "group": "Legs",
+      "starts": "Back of the pelvis and tailbone",
+      "attaches": "Outer thigh and top of the thigh bone",
+      "does": "Drives the hips forward"
+    },
+    "glute_med": {
+      "name": "Glute medius",
+      "group": "Legs",
+      "starts": "Outside of the pelvis",
+      "attaches": "Bony point on the outer hip",
+      "does": "Keeps the hips level on one leg"
+    },
+    "adductors": {
+      "name": "Adductors",
+      "group": "Legs",
+      "starts": "Bottom of the pelvis",
+      "attaches": "Inside of the thigh bone",
+      "does": "Pulls the thigh inward and helps you rise from a squat"
+    },
+    "quads": {
+      "name": "Quads",
+      "group": "Legs",
+      "starts": "Front of the thigh bone and pelvis",
+      "attaches": "Shin bone, through the kneecap",
+      "does": "Straightens the knee"
+    },
+    "hamstrings": {
+      "name": "Hamstrings",
+      "group": "Legs",
+      "starts": "Sitting bone of the pelvis",
+      "attaches": "Just below the knee, on both sides",
+      "does": "Bends the knee and drives the hips forward"
+    },
+    "calves": {
+      "name": "Calves",
+      "group": "Legs",
+      "starts": "Above and below the back of the knee",
+      "attaches": "Heel, through the Achilles tendon",
+      "does": "Points the foot down"
+    },
+    "shins": {
+      "name": "Shins",
+      "group": "Legs",
+      "starts": "Outside of the shin bone",
+      "attaches": "Inside of the foot",
+      "does": "Lifts the foot up"
+    }
   },
   "exercises": [
     {

@@ -2,13 +2,15 @@
 // mobile WebView (injected by AnatomyViewer), on web (script tag in
 // web/index.html) and in tool/anatomy/render_thumbnails.js.
 (() => {
-  const ROLE = {primary: '#a64f49', secondary: '#5a64a8', stabilizers: '#5f9468'};
+  const ROLE = {primary: '#c8362f', secondary: '#2b5fc4', stabilizers: '#1f9d6b'};
   const REST = '#d8cdc0', TENDON = '#e6dbcc';
   const FIXED = new Set(['bone', 'ink', 'steel', 'iron', 'pad']);
 
-  const paint = (viewer, exercise, showAll) => {
+  const paint = (viewer, exercise, showAll, focus) => {
     const colour = {};
-    for (const role in ROLE) for (const id of exercise[role]) colour[id] = ROLE[role];
+    for (const role in ROLE) for (const id of exercise[role]) {
+      if (!focus || id === focus) colour[id] = ROLE[role];
+    }
     for (const material of viewer.model.materials) {
       if (FIXED.has(material.name)) continue;
       const [, layer, id] = material.name.match(/^(?:(ink|tendon)_)?(.*)$/);
@@ -25,6 +27,7 @@
 
   // --- progress figure: sizes = {muscle: [relative size change, gain 0..1]}
   let sizes = null;
+  let focus = null; // on an exercise: the one muscle to show, or null
 
   const resize = (viewer) => {
     const scene = viewer[Object.getOwnPropertySymbols(viewer).find((s) => s.description === 'scene')];
@@ -43,12 +46,12 @@
     scene.queueRender();
   };
 
-  // Called by the app whenever the timeline moves.
-  window.jijengeSizes = (next) => {
-    sizes = typeof next === 'string' ? JSON.parse(next) : next;
-    document.querySelectorAll('model-viewer').forEach((v) => {
-      if (v.dataset.ready === 'figure') resize(v);
-    });
+  // Called by the app when the timeline moves or a muscle is picked.
+  window.jijengeViewer = (kind, json) => {
+    const value = JSON.parse(json);
+    if (kind === 'sizes') sizes = value;
+    else focus = value;
+    document.querySelectorAll('model-viewer').forEach((v) => v.repaint?.());
   };
 
   const setup = (viewer) => {
@@ -58,10 +61,14 @@
     const isFigure = 'sizes' in exercise;
     viewer.dataset.ready = isFigure ? 'figure' : 'exercise';
     if (isFigure) sizes = exercise.sizes;
+    focus = null;
     let showAll = isFigure;
     const start = () => {
-      paint(viewer, exercise, showAll);
+      paint(viewer, exercise, showAll, isFigure ? null : focus);
       if (isFigure) resize(viewer);
+    };
+    viewer.repaint = () => {
+      if (viewer.loaded) isFigure ? resize(viewer) : start();
     };
     const reveal = () => {
       start();

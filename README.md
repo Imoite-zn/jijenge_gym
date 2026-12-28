@@ -1,6 +1,6 @@
 # jijenge_gym
 
-A new Flutter project.
+A workout app with 3D anatomy, a weekly plan and a growth forecast.
 
 ## Getting Started
 
@@ -14,6 +14,14 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Design
+
+Colours, type and control styles live in `lib/theme.dart`; screens should not
+set their own. Plate yellow leads. Red, blue and green mean main mover, helper
+and stabiliser everywhere, and the same values appear in
+`assets/workout/viewer.js`. The font is Archivo (SIL Open Font License) and the
+icons are Lucide.
 
 ## Workout module
 
@@ -31,7 +39,8 @@ python tool/anatomy/build.py
 node tool/anatomy/render_thumbnails.js <path to model_viewer_plus>/assets/model-viewer.min.js
 ```
 
-`exercises.json` also names every muscle. To add an exercise, write a pose function in `tool/anatomy/rig.py`, add it to
+`exercises.json` also names every muscle and says where it starts, where it
+attaches and what it does. To add an exercise, write a pose function in `tool/anatomy/rig.py`, add it to
 `EXERCISES` and `exercises.json`, and rerun both scripts.
 
 ### Progress figure

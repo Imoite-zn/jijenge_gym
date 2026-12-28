@@ -10,7 +10,10 @@ const routes = {
   '/viewer.js': [path.join(assets, 'viewer.js'), 'text/javascript'],
   '/anatomy.glb': [path.join(assets, 'anatomy.glb'), 'model/gltf-binary'],
 };
-const {exercises} = JSON.parse(fs.readFileSync(path.join(assets, 'exercises.json')));
+const {exercises, muscles} = JSON.parse(fs.readFileSync(path.join(assets, 'exercises.json')));
+// The figure on the empty progress screen: every muscle in the main colour.
+exercises.push({id: 'stand', orbit: '25deg 84deg 4.6m', target: '0m 0.9m 0m', fov: '27deg',
+  primary: Object.keys(muscles), secondary: [], stabilizers: []});
 // Seconds into each clip that show the exercise best.
 const MOMENT = {deadlift: 1.1, bench_press: 1.0, overhead_press: 0.75, dumbbell_curl: 0.8};
 
@@ -22,7 +25,7 @@ const MOMENT = {deadlift: 1.1, bench_press: 1.0, overhead_press: 0.75, dumbbell_
   }).listen(0, '127.0.0.1');
   await new Promise((r) => server.on('listening', r));
   const browser = await chromium.launch({args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
-  const page = await browser.newPage({viewport: {width: 480, height: 480}});
+  const page = await browser.newPage({viewport: {width: 480, height: 480}, deviceScaleFactor: 2});
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   for (const e of exercises) {
     const url = await page.evaluate(async ([e, t]) => {
@@ -39,7 +42,7 @@ const MOMENT = {deadlift: 1.1, bench_press: 1.0, overhead_press: 0.75, dumbbell_
       v.currentTime = t;
       v.jumpCameraToGoal();
       await new Promise((r) => setTimeout(r, 500));
-      return v.toDataURL('image/webp', 0.9);
+      return v.toDataURL('image/webp', 0.85);
     }, [e, MOMENT[e.id] ?? 1.6]);
     fs.writeFileSync(path.join(assets, 'thumbs', `${e.id}.webp`), Buffer.from(url.split(',')[1], 'base64'));
   }

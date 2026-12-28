@@ -61,6 +61,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/food/
     - assets/workout/
     - assets/workout/thumbs/
     - assets/workout/thumbs/dark/

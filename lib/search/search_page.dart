@@ -31,9 +31,18 @@ class SearchItem {
 /// One search box for everything in the app, after the cmdk web library.
 /// Arrow keys move, Enter opens and Escape closes.
 class SearchPage extends StatefulWidget {
-  const SearchPage({super.key, required this.items});
+  const SearchPage({
+    super.key,
+    required this.items,
+    this.hint = 'Exercise, muscle or page',
+    this.emptyTip = 'Try a muscle, such as quads, or a lift.',
+  });
 
   final List<SearchItem> items;
+  final String hint;
+
+  /// Advice shown when nothing matches.
+  final String emptyTip;
 
   @override
   State<SearchPage> createState() => _SearchPageState();
@@ -132,12 +141,15 @@ class _SearchPageState extends State<SearchPage> {
                             onSubmitted: (_) {
                               if (_found.isNotEmpty) _select(_found[_active]);
                             },
-                            decoration: const InputDecoration(
-                              prefixIcon: Icon(LucideIcons.search, size: 20),
-                              contentPadding: EdgeInsets.symmetric(
+                            decoration: InputDecoration(
+                              prefixIcon: const Icon(
+                                LucideIcons.search,
+                                size: 20,
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
                                 vertical: 16,
                               ),
-                              hintText: 'Exercise, muscle or page',
+                              hintText: widget.hint,
                             ),
                           ),
                         ),
@@ -153,8 +165,8 @@ class _SearchPageState extends State<SearchPage> {
                         ? Padding(
                             padding: const EdgeInsets.all(20),
                             child: Text(
-                              'Nothing matches "${_query.text.trim()}". Try a '
-                              'muscle, such as quads, or a lift.',
+                              'Nothing matches "${_query.text.trim()}". '
+                              '${widget.emptyTip}',
                               style: text.bodyLarge,
                             ),
                           )
@@ -210,14 +222,16 @@ class _SearchPageState extends State<SearchPage> {
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
             child: Row(
               children: [
-                SizedBox(
-                  width: 44,
-                  height: 44,
-                  child: image == null
-                      ? Icon(item.icon, size: 22)
-                      : Image.asset(image, excludeFromSemantics: true),
-                ),
-                const SizedBox(width: 12),
+                if (image != null || item.icon != null) ...[
+                  SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: image == null
+                        ? Icon(item.icon, size: 22)
+                        : Image.asset(image, excludeFromSemantics: true),
+                  ),
+                  const SizedBox(width: 12),
+                ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

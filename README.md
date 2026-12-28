@@ -54,3 +54,12 @@ attaches and what it does. To add an exercise, write a pose function in `tool/an
 device and estimates muscle growth over a year (`growth.dart`, which lists its
 sources and assumptions). Each muscle mesh has one morph target: weight 0.1
 makes it 10% thicker, so the figure is to scale.
+
+## Food
+
+`lib/food/` works out daily targets (`food.dart`, sources in the comments),
+holds one diet plan and compares supplement prices the user has typed in. There
+is no server: a nutritionist writes a plan in the app and sends it as text with
+a code in it (`ShareCode`), which the client pastes. The writer's name is shown
+as given and is not verified. Food values are from the USDA (public domain);
+`tool/food/build_foods.py` rebuilds `assets/food/foods.json`.

@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'food/food.dart';
+import 'food/food_page.dart';
+import 'food/supplements_page.dart';
 import 'progress/plan_page.dart';
 import 'progress/profile_page.dart';
 import 'progress/progress_page.dart';
@@ -23,6 +26,7 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   late final Future<Catalogue> _catalogue = loadCatalogue();
+  late final Future<Foods> _foods = loadFoods();
   Catalogue? _loaded;
   int _tab = 0;
   bool _searching = false;
@@ -129,13 +133,21 @@ class _HomeState extends State<Home> {
         LucideIcons.calendarDays,
         'schedule sets reps days',
       ),
-      tab(2, 'Progress', LucideIcons.trendingUp, 'growth gains forecast'),
+      tab(2, 'Food', LucideIcons.utensils, 'diet meals calories protein eat'),
+      tab(3, 'Progress', LucideIcons.trendingUp, 'growth gains forecast'),
       SearchItem(
         group: 'Pages',
         title: 'Body and diet',
         icon: LucideIcons.userRound,
         keywords: 'profile weight height age protein calories food',
         onSelect: () => openPage(ProfilePage(store: store)),
+      ),
+      SearchItem(
+        group: 'Pages',
+        title: 'Supplements',
+        icon: LucideIcons.pill,
+        keywords: 'creatine whey protein powder caffeine price shop cheap',
+        onSelect: () => openPage(SupplementsPage(store: store)),
       ),
       for (final (mode, title, icon) in const [
         (ThemeMode.light, 'Use the light theme', LucideIcons.sun),
@@ -175,6 +187,7 @@ class _HomeState extends State<Home> {
               onSearch: _search,
             ),
             1 => PlanPage(store: store, exercises: catalogue.exercises),
+            2 => FoodPage(store: store, foods: _foods),
             _ => ProgressPage(
               store: store,
               catalogue: catalogue,
@@ -194,6 +207,10 @@ class _HomeState extends State<Home> {
           NavigationDestination(
             icon: Icon(LucideIcons.calendarDays),
             label: 'Plan',
+          ),
+          NavigationDestination(
+            icon: Icon(LucideIcons.utensils),
+            label: 'Food',
           ),
           NavigationDestination(
             icon: Icon(LucideIcons.trendingUp),

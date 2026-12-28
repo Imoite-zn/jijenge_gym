@@ -4,6 +4,10 @@ import 'dart:math';
 import 'package:flutter/material.dart' show ChangeNotifier, ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../food/diet_plan.dart';
+import '../food/food.dart';
+import '../food/supplements.dart';
+
 enum Sex { male, female }
 
 enum Experience {
@@ -50,6 +54,21 @@ class BodyProfile {
   /// Daily calories eaten above (+) or below (-) maintenance.
   final int calorieBalance;
   final double proteinG;
+
+  /// The same body with a different diet.
+  BodyProfile withDiet({
+    required int calorieBalance,
+    required double proteinG,
+  }) => BodyProfile(
+    sex: sex,
+    age: age,
+    heightCm: heightCm,
+    weightKg: weightKg,
+    bodyFat: bodyFat,
+    experience: experience,
+    calorieBalance: calorieBalance,
+    proteinG: proteinG,
+  );
 
   Map<String, dynamic> toJson() => {
     'sex': sex.name,
@@ -109,6 +128,11 @@ class TrainingStore extends ChangeNotifier {
   ThemeMode theme = ThemeMode.system;
   BodyProfile? profile;
   Map<String, PlanItem> plan = {};
+  DietPlan? diet;
+  List<Offer> offers = [];
+
+  /// Currency the user types prices in, such as KES.
+  String currency = '';
   List<SessionLog> logs = [];
 
   /// When the current plan began; week 0 of the timeline.
@@ -130,6 +154,18 @@ class TrainingStore extends ChangeNotifier {
       for (final log in j['logs'] as List)
         SessionLog.fromJson(log as Map<String, dynamic>),
     ];
+    offers = [
+      for (final o in j['offers'] as List? ?? [])
+        Offer.fromJson(o as Map<String, dynamic>),
+    ];
+    currency = j['currency'] as String? ?? '';
+    if (j['diet'] case final Map<String, dynamic> saved) {
+      try {
+        diet = DietPlan.fromJson(saved, await loadFoods());
+      } on FormatException {
+        diet = null; // uses a food that is no longer in the app
+      }
+    }
     start = DateTime.tryParse(j['start'] as String? ?? '');
     notifyListeners();
   }
@@ -144,12 +180,31 @@ class TrainingStore extends ChangeNotifier {
         'plan': plan.map((id, item) => MapEntry(id, item.toJson())),
         'logs': [for (final log in logs) log.toJson()],
         'start': start?.toIso8601String(),
+        'diet': diet?.toJson(),
+        'offers': [for (final offer in offers) offer.toJson()],
+        'currency': currency,
       }),
     );
   }
 
   Future<void> setTheme(ThemeMode value) {
     theme = value;
+    return _save();
+  }
+
+  Future<void> setDiet(DietPlan? value) {
+    diet = value;
+    return _save();
+  }
+
+  Future<void> addOffer(Offer offer, String inCurrency) {
+    offers = [...offers, offer];
+    currency = inCurrency;
+    return _save();
+  }
+
+  Future<void> removeOffer(Offer offer) {
+    offers = [...offers]..remove(offer);
     return _save();
   }
 

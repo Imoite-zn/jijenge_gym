@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../progress/training.dart';
+
 /// How a muscle contributes to an exercise. The colours for each theme match `viewer.js`.
 enum MuscleRole {
   primary('Main movers', Color(0xFFC8362F), Color(0xFFE0473F)),
@@ -46,7 +48,7 @@ class Exercise {
   /// Raw catalogue entry, handed to the 3D viewer as is.
   final Map<String, dynamic> json;
 
-  /// Also the name of the animation clip in `anatomy.glb`.
+  /// Also the name of the animation clip in the 3D figures.
   final String id;
   final String name;
   final String equipment;
@@ -56,15 +58,30 @@ class Exercise {
       List<String>.from(json[role.name] as List);
 
   /// For yellow backgrounds, which are the same in both themes.
-  String get lightThumbnail => 'assets/workout/thumbs/$id.webp';
+  String lightThumbnail(BuildContext context) =>
+      'assets/workout/thumbs/${FigureSex.of(context).name}/$id.webp';
 
   String thumbnail(BuildContext context) => thumbnailOf(id, context);
 }
 
-/// Still image of a clip, drawn for the current theme.
+/// Which figure the app shows: the one matching the user's profile.
+class FigureSex extends InheritedWidget {
+  const FigureSex({super.key, required this.sex, required super.child});
+
+  final Sex sex;
+
+  static Sex of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FigureSex>()?.sex ?? Sex.male;
+
+  @override
+  bool updateShouldNotify(FigureSex old) => old.sex != sex;
+}
+
+/// Still image of a clip, drawn for the current theme and figure.
 String thumbnailOf(String id, BuildContext context) {
   final dark = Theme.of(context).brightness == Brightness.dark;
-  return 'assets/workout/thumbs/${dark ? 'dark/' : ''}$id.webp';
+  final sex = FigureSex.of(context).name;
+  return 'assets/workout/thumbs/$sex/${dark ? 'dark/' : ''}$id.webp';
 }
 
 /// The exercises and every muscle in the model, by id.

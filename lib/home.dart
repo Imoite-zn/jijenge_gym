@@ -149,6 +149,14 @@ class _HomeState extends State<Home> {
         keywords: 'creatine whey protein powder caffeine price shop cheap',
         onSelect: () => openPage(SupplementsPage(store: store)),
       ),
+      SearchItem(
+        group: 'Pages',
+        title: 'Licences and credits',
+        icon: LucideIcons.scale,
+        keywords: 'license copyright about 3d anatomy model attribution',
+        onSelect: () =>
+            showLicensePage(context: context, applicationName: 'Jijenge Gym'),
+      ),
       for (final (mode, title, icon) in const [
         (ThemeMode.light, 'Use the light theme', LucideIcons.sun),
         (ThemeMode.dark, 'Use the dark theme', LucideIcons.moon),

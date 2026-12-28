@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'home.dart';
 import 'progress/training.dart';
 import 'theme.dart';
+import 'workout/exercise.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,6 +13,9 @@ Future<void> main() async {
     yield LicenseEntryWithLineBreaks([
       'Archivo',
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+    yield LicenseEntryWithLineBreaks([
+      '3D figures (Z-Anatomy, BodyParts3D)',
+    ], await rootBundle.loadString('LICENCES.md'));
   });
   final store = TrainingStore();
   await store.load();
@@ -28,14 +32,17 @@ class MyApp extends StatelessWidget {
     return ListenableBuilder(
       listenable: store,
       child: Home(store: store),
-      builder: (_, home) => MaterialApp(
-        title: 'Jijenge Gym',
-        theme: Jijenge.light,
-        darkTheme: Jijenge.dark,
-        themeMode: store.theme,
-        // No fade: the 3D viewer loads once, with the colours it is given.
-        themeAnimationDuration: Duration.zero,
-        home: home,
+      builder: (_, home) => FigureSex(
+        sex: store.profile?.sex ?? Sex.male,
+        child: MaterialApp(
+          title: 'Jijenge Gym',
+          theme: Jijenge.light,
+          darkTheme: Jijenge.dark,
+          themeMode: store.theme,
+          // No fade: the 3D viewer loads once, with the colours it is given.
+          themeAnimationDuration: Duration.zero,
+          home: home,
+        ),
       ),
     );
   }

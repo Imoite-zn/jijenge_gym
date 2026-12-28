@@ -107,10 +107,12 @@ class _AnatomyViewerState extends State<AnatomyViewer> {
         if (!script.hasData) return const SizedBox.expand();
         final scene = widget.scene;
         final colors = context.colors;
+        final sex = FigureSex.of(context);
         return ModelViewer(
-          // Changing the theme reloads the viewer in the new colours.
-          key: ValueKey(colors.isDark),
-          src: '${kIsWeb ? 'assets/' : ''}assets/workout/anatomy.glb',
+          // Changing the theme or figure reloads the viewer.
+          key: ValueKey((colors.isDark, sex)),
+          src:
+              '${kIsWeb ? 'assets/' : ''}assets/workout/anatomy_${sex.name}.glb',
           alt: widget.label,
           backgroundColor: colors.field,
           animationName: scene['id'] as String,
@@ -155,7 +157,7 @@ class _AnatomyViewerState extends State<AnatomyViewer> {
     const playback = '''
   <button data-action="play">Pause</button>
   <button data-action="speed" aria-pressed="false">Slow</button>
-  <button data-action="muscles" aria-pressed="false">All muscles</button>''';
+  <button data-action="muscles" aria-pressed="false">Skeleton</button>''';
     return '''
 <div class="bar" data-exercise="$data">${isFigure ? '' : playback}
   <span></span>

@@ -80,7 +80,7 @@ class PlanPage extends StatelessWidget {
             child: Transform.scale(
               scale: 1.35,
               child: Image.asset(
-                item == null ? e.thumbnail(context) : e.lightThumbnail,
+                item == null ? e.thumbnail(context) : e.lightThumbnail(context),
                 excludeFromSemantics: true,
               ),
             ),

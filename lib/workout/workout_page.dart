@@ -195,7 +195,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
                       child: SizedBox(
                         height: 200,
                         child: Image.asset(
-                          exercise.lightThumbnail,
+                          exercise.lightThumbnail(context),
                           excludeFromSemantics: true,
                           filterQuality: FilterQuality.medium,
                         ),

@@ -1,4 +1,7 @@
-"""Builds assets/workout/anatomy.glb: python tool/anatomy/build.py"""
+"""glTF writer and gym equipment, used by figures.py.
+
+main() builds the earlier hand-modelled figure: python tool/anatomy/build.py out.glb
+"""
 import os
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')  # one process per core below
 import hashlib
@@ -17,7 +20,6 @@ import muscles
 from rig import EXERCISES, JOINTS, MIR, NAMES, REST, quat, rz, timeline
 from sculpt import V, mesh
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 INK = .0011
 BONE, REDS, TENDON = (.76, .76, .75), (.66, .26, .25), (.90, .86, .80)
 srgb = lambda c: [round(float(x) ** 2.2, 4) for x in c]
@@ -402,4 +404,4 @@ def main(out):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else os.path.normpath(os.path.join(ROOT, 'assets', 'workout', 'anatomy.glb')))
+    main(os.path.abspath(sys.argv[1]))
